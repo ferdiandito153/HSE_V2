@@ -1,4 +1,4 @@
-
+﻿
 import { useState } from "react";
 import { HardHat, Shield, ShieldCheck } from "lucide-react";
 import { api } from "../api";
@@ -33,7 +33,7 @@ export default function Login({ onLogin }) {
       <section className="login-art">
         <div className="brand brand-spindo">
           <div className="brand-mark brand-mark-logo">
-            <img src="/images/SPINDO.jpeg" alt="SPINDO" />
+            <img src="/images/SPINDO_nobg.png" alt="SPINDO" />
           </div>
           <div className="brand-spindo-text">
             <span className="brand-spindo-hse">HSE</span>

@@ -62,7 +62,7 @@ export default function Sidebar({
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="side-brand">
           <div className="brand-mark side-brand-logo">
-            <img src="/images/SPINDO.jpeg" alt="SPINDO" />
+            <img src="/images/SPINDO_nobg.png" alt="SPINDO" />
           </div>
 
           <div>

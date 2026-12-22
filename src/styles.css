@@ -72,11 +72,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .brand-mark-logo {
   width: 52px;
   height: 34px;
-  background: #fff;
+  background: transparent;
   border: none;
-  border-radius: 8px;
-  overflow: hidden;
-  padding: 4px 6px;
+  border-radius: 0;
+  overflow: visible;
+  padding: 0;
   display: grid;
   place-items: center;
 }
@@ -132,12 +132,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .side-brand { padding: 0 8px 24px; border-bottom: 1px solid #ffffff18; }
 .side-brand .brand-mark { background: #e4a43b; color: #173d32; border: 0; width: 39px; height: 39px; border-radius: 12px; }
 .side-brand .brand-mark.side-brand-logo {
-  background: #fff;
-  padding: 4px 5px;
+  background: transparent;
+  padding: 0;
   width: 52px;
   height: 34px;
-  border-radius: 8px;
-  overflow: hidden;
+  border-radius: 0;
+  border: none;
+  overflow: visible;
   display: grid;
   place-items: center;
 }
