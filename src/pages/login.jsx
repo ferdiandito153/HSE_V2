@@ -31,11 +31,14 @@ export default function Login({ onLogin }) {
   return (
     <main className="login-shell">
       <section className="login-art">
-        <div className="brand">
+        <div className="brand brand-spindo">
           <div className="brand-mark brand-mark-logo">
             <img src="/images/SPINDO.jpeg" alt="SPINDO" />
           </div>
-          <span>HSE<span className="brand-light"> SPINDO 5</span></span>
+          <div className="brand-spindo-text">
+            <span className="brand-spindo-hse">HSE</span>
+            <span className="brand-spindo-sub">SPINDO 5 · Plant Karawang</span>
+          </div>
         </div>
 
         <div className="art-body">

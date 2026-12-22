@@ -61,15 +61,24 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .login-art:before { width: 590px; height: 590px; right: -210px; bottom: -180px; box-shadow: 0 0 0 42px #ffffff08, 0 0 0 84px #ffffff06; }
 .login-art:after { width: 230px; height: 230px; left: -120px; top: 38%; box-shadow: 0 0 0 32px #ffffff06; }
 .brand, .side-brand { display: flex; align-items: center; gap: 12px; font: 800 22px Manrope, sans-serif; }
+.brand-spindo { align-items: center; gap: 14px; }
+.brand-spindo-text { display: flex; flex-direction: column; gap: 2px; }
+.brand-spindo-hse { font: 800 22px Manrope, sans-serif; color: #fff; letter-spacing: -.3px; line-height: 1; }
+.brand-spindo-sub { font: 600 10px Manrope, sans-serif; color: #a8c9b8; letter-spacing: 1px; text-transform: uppercase; }
 .brand-mark {
   width: 42px; height: 42px; border: 1px solid #ffffff70; border-radius: 13px;
   display: grid; place-items: center; background: #ffffff17; color: #f2bf5e;
 }
 .brand-mark-logo {
+  width: 52px;
+  height: 34px;
   background: #fff;
-  border-color: #ffffff50;
+  border: none;
+  border-radius: 8px;
   overflow: hidden;
-  padding: 3px;
+  padding: 4px 6px;
+  display: grid;
+  place-items: center;
 }
 .brand-mark-logo img {
   width: 100%;
