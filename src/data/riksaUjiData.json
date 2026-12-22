@@ -1,0 +1,2812 @@
+[
+  {
+    "id": 1,
+    "equipment": "FORKLIFT16 TON",
+    "brand": "Mitsubishi",
+    "validity": "1 TAHUN",
+    "capacity": "16 TON",
+    "note": "",
+    "location": "MOVING",
+    "lastTest": "2024-03-20",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "3": 20
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "3": 20
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 2,
+    "equipment": "FORKLIFT 2,5 TON A",
+    "brand": "Mitsubishi",
+    "validity": "1 TAHUN",
+    "capacity": "2,5 TON A",
+    "note": "",
+    "location": "MOVING",
+    "lastTest": "2024-03-20",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "3": 20
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "3": 20
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 3,
+    "equipment": "FORKLIFT 2,5 TON B",
+    "brand": "Mitsubishi",
+    "validity": "1 TAHUN",
+    "capacity": "2,5 TON B",
+    "note": "",
+    "location": "MOVING",
+    "lastTest": "2024-03-20",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "3": 20
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "3": 20
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 4,
+    "equipment": "GENSET EXISTING 1250 Kva",
+    "brand": "Cummins",
+    "validity": "1 TAHUN",
+    "capacity": "1250 Kva",
+    "note": "",
+    "location": "Ruang Genset",
+    "lastTest": "2025-12-24",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "7": 8
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "12": 24
+        },
+        "actual": {
+          "1": 6
+        }
+      }
+    }
+  },
+  {
+    "id": 5,
+    "equipment": "INSTALASI LISTRIK EXISTING",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "2500 KVA",
+    "note": "",
+    "location": "Electrical Room Gedung",
+    "lastTest": "2025-12-09",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 11
+        },
+        "actual": {
+          "12": 24
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 9
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 6,
+    "equipment": "INSTALASI LISTRIK EXPANSI",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "4000 kVA",
+    "note": "",
+    "location": "Electrical Room Gedung",
+    "lastTest": "2025-12-09",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 11
+        },
+        "actual": {
+          "12": 24
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 9
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 7,
+    "equipment": "TANGKI SOLAR 10.000 liter",
+    "brand": "",
+    "validity": "2 TAHUN",
+    "capacity": "10.000 lite",
+    "note": "",
+    "location": "Samping Cooling Tower Section",
+    "lastTest": "2024-06-05",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "7": 28
+        }
+      }
+    }
+  },
+  {
+    "id": 8,
+    "equipment": "TANGKI SOLAR 8.000 liter",
+    "brand": "",
+    "validity": "2 TAHUN",
+    "capacity": "8.000 liter",
+    "note": "",
+    "location": "Samping Cooling Tower Section",
+    "lastTest": "2024-06-05",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "7": 28
+        }
+      }
+    }
+  },
+  {
+    "id": 9,
+    "equipment": "PENYALUR PETIR",
+    "brand": "",
+    "validity": "2 TAHUN",
+    "capacity": "",
+    "note": "",
+    "location": "Atap Gudang 1",
+    "lastTest": "2024-01-04",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "4": 14
+        }
+      }
+    }
+  },
+  {
+    "id": 10,
+    "equipment": "PENYALUR PETIR",
+    "brand": "",
+    "validity": "2 TAHUN",
+    "capacity": "",
+    "note": "",
+    "location": "Atap Gudang Ekspansi",
+    "lastTest": "2024-01-04",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "4": 14
+        }
+      }
+    }
+  },
+  {
+    "id": 11,
+    "equipment": "PENYALUR PETIR",
+    "brand": "",
+    "validity": "2 TAHUN",
+    "capacity": "",
+    "note": "",
+    "location": "Depan Gudang 7",
+    "lastTest": "2024-01-04",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "4": 14
+        }
+      }
+    }
+  },
+  {
+    "id": 12,
+    "equipment": "PENYALUR PETIR",
+    "brand": "",
+    "validity": "2 TAHUN",
+    "capacity": "",
+    "note": "",
+    "location": "Atap Gudang Ekspansi AS I7",
+    "lastTest": "2024-06-05",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "4": 14
+        }
+      }
+    }
+  },
+  {
+    "id": 13,
+    "equipment": "FIRE PROTECTOR _HYDRANT",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "",
+    "location": "Sesuai Layout",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "7": 8
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 23
+        }
+      }
+    }
+  },
+  {
+    "id": 14,
+    "equipment": "FIRE PROTECTOR _FIRE ALARM",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "",
+    "location": "Sesuai Layout",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "7": 8
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 23
+        }
+      }
+    }
+  },
+  {
+    "id": 15,
+    "equipment": "CRANE GD 1-1",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 1",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 16,
+    "equipment": "CRANE GD 1-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 1",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 17,
+    "equipment": "CRANE GD 1-3",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 1",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 18,
+    "equipment": "CRANE GD 1-4",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Gudang 1",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 19,
+    "equipment": "CRANE GD 2-1",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 2",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 20,
+    "equipment": "CRANE GD 2-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 2",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 21,
+    "equipment": "CRANE GD 2-3",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 2",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 22,
+    "equipment": "CRANE GD 2-4",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 2",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 23,
+    "equipment": "CRANE GD 2-5",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Gudang 2",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 24,
+    "equipment": "CRANE GD 3-5 sebelumnya CRANE 3.1",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "Suket 3.1 (NO Seri 1913739) aktualnya berubah menjadi Suket 3.5. Aktualnya pengujian pada Crane 3.5 (03122024)",
+    "location": "Gudang 3",
+    "lastTest": "2024-12-03",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "12": 3
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "12": 3
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 25,
+    "equipment": "CRANE GD 3-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 3",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "1": 27,
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 26,
+    "equipment": "CRANE GD 3-3",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "3,2Ton",
+    "note": "",
+    "location": "Gudang 3",
+    "lastTest": "2024-11-28",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 28
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 27,
+    "equipment": "CRANE GD 3-4",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 3",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 28,
+    "equipment": "CRANE GD 4-4 sebelumnya CRANE 4.1",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "Suket 4.1 aktualnya berubah menjadi Suket 4.4. Aktualnya pengujian pada Crane 4.4 (03122024)",
+    "location": "Gudang 4",
+    "lastTest": "2024-12-03",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "12": 3
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 29,
+    "equipment": "CRANE GD 4-1 sebelumnya crane 4-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 4",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 30,
+    "equipment": "CRANE GD 4-2 sebelumnya CRANE GD 4-3",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 4",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 31,
+    "equipment": "CRANE GD 4-3 sebelumnya CRANE GD 4-4",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 4",
+    "lastTest": "2024-08-03",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 32,
+    "equipment": "CRANE GD 5-6",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 5",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 33,
+    "equipment": "CRANE GD 5-1",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 5",
+    "lastTest": "2024-04-25",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 34,
+    "equipment": "CRANE GD 5-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 5",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "1": 27,
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 35,
+    "equipment": "CRANE GD 5-3",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Gudang 5",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 36,
+    "equipment": "CRANE GD 5-5",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 5",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 37,
+    "equipment": "CRANE GD 6-1",
+    "brand": "Demag-(Hoist SWF)",
+    "validity": "1 TAHUN",
+    "capacity": "20 Ton",
+    "note": "",
+    "location": "Gudang 6",
+    "lastTest": "2024-10-29",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 38,
+    "equipment": "CRANE GD 6-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "10 Ton",
+    "note": "",
+    "location": "Gudang 6",
+    "lastTest": "2024-10-29",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 39,
+    "equipment": "CRANE GD 8-1",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "20 Ton",
+    "note": "History SUKET bisa dilihat pada Crane 8.2(Sesuai QTY)",
+    "location": "Gudang 8",
+    "lastTest": "2024-10-29",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 40,
+    "equipment": "CRANE GD 8-2",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "History SUKET bisa dilihat pada Crane 8.1 (Sesuai QTY)",
+    "location": "Gudang 8",
+    "lastTest": "2021-07-29",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 41,
+    "equipment": "CRANE GD 9-1",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "40 Ton",
+    "note": "",
+    "location": "Gudang 9",
+    "lastTest": "2021-07-29",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "10": 29
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "10": 29
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 42,
+    "equipment": "CRANE GD 9-2",
+    "brand": "Demag",
+    "validity": "1 TAHUN",
+    "capacity": "20 Ton",
+    "note": "",
+    "location": "Gudang 9",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 43,
+    "equipment": "CRANE GD 10-1",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Gudang 10",
+    "lastTest": "2024-08-03",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 44,
+    "equipment": "CRANE GD 10-2",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "10 Ton",
+    "note": "",
+    "location": "Gudang 10",
+    "lastTest": "2024-08-03",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {
+          "1": 27
+        }
+      }
+    }
+  },
+  {
+    "id": 45,
+    "equipment": "CRANE GD 10-3",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Gudang 10",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 46,
+    "equipment": "CRANE GD 10-4",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "10 Ton",
+    "note": "",
+    "location": "Gudang 10",
+    "lastTest": "2021-07-29",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "10": 29
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "10": 29
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 47,
+    "equipment": "CRANE GD 11-1",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 11",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 48,
+    "equipment": "CRANE GD 11-2",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 11",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 49,
+    "equipment": "CRANE GD 11-3",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 11",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 50,
+    "equipment": "CRANE GD 11-4",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Gudang 11",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 51,
+    "equipment": "CRANE GD 12-1",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 12",
+    "lastTest": "2024-08-03",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 52,
+    "equipment": "CRANE GD 12-2",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 12",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 53,
+    "equipment": "CRANE GD 12-3",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 12",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 54,
+    "equipment": "CRANE GD 12-4",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Gudang 12",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 55,
+    "equipment": "CRANE GD 13-1",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 13",
+    "lastTest": "2020-01-17",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4,
+          "8": 3
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 56,
+    "equipment": "CRANE GD 13-2",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 13",
+    "lastTest": "2022-10-01",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4,
+          "8": 3
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "8": 3
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 57,
+    "equipment": "CRANE GD 13-3",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 13",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 58,
+    "equipment": "CRANE GD 13-4",
+    "brand": "SWF",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 13",
+    "lastTest": "2021-09-30",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "11": 29
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 59,
+    "equipment": "CRANE GD 13-5",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 13",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 60,
+    "equipment": "CRANE GD 14-1",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 14",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 61,
+    "equipment": "CRANE GD 14-2",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 14",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 62,
+    "equipment": "CRANE GD 14-3",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 14",
+    "lastTest": "2025-05-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "4": 25
+        },
+        "actual": {
+          "5": 26
+        }
+      },
+      "2026": {
+        "planned": {
+          "5": 26
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 63,
+    "equipment": "CRANE GD 14-4",
+    "brand": "Stahl",
+    "validity": "1 TAHUN",
+    "capacity": "3,2 Ton",
+    "note": "",
+    "location": "Gudang 14",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "1": 4
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "6": 17
+        }
+      }
+    }
+  },
+  {
+    "id": 64,
+    "equipment": "COMPRESSOR EXISTING 1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "200 liter",
+    "note": "No. Seri: 07-2007",
+    "location": "Area Heaven 11",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 65,
+    "equipment": "COMPRESSOR EXISTING 2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "297,375 liter",
+    "note": "No. Seri: 08-2007",
+    "location": "Cyrcle 509",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 66,
+    "equipment": "COMPRESSOR EXISTING 3",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "290 liter",
+    "note": "No. Seri: N/A",
+    "location": "Atas Heven 3A",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 67,
+    "equipment": "COMPRESSOR EXISTING 4",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "290 liter",
+    "note": "No. Seri: N/A",
+    "location": "Atas Heaven 3B",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 68,
+    "equipment": "COMPRESSOR EXISTING 5",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "297,375 liter",
+    "note": "No. Seri: 10-2007",
+    "location": "Cyrcle 504",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 69,
+    "equipment": "COMPRESSOR EXPANSI 1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5000 liter",
+    "note": "No. Seri: 03-BMT-2014",
+    "location": "Ruang Compressor Expansi",
+    "lastTest": "2026-01-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 11
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 26
+        }
+      }
+    }
+  },
+  {
+    "id": 70,
+    "equipment": "COMPRESSOR EXPANSI 2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5000 liter",
+    "note": "No. Seri: 04-BMT-2014",
+    "location": "Ruang Compressor Expansi",
+    "lastTest": "2026-01-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 11
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 26
+        }
+      }
+    }
+  },
+  {
+    "id": 71,
+    "equipment": "COMPRESSOR EXPANSI 3",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5000 liter",
+    "note": "No. Seri: 01-BMT-2014",
+    "location": "Ruang Compressor Expansi",
+    "lastTest": "2026-01-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 11
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 26
+        }
+      }
+    }
+  },
+  {
+    "id": 72,
+    "equipment": "COMPRESSOR EXPANSI 4",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5000 liter",
+    "note": "No. Seri: 02-BMT-2014",
+    "location": "Ruang Compressor Expansi",
+    "lastTest": "2026-01-26",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "11": 11
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "1": 26
+        }
+      }
+    }
+  },
+  {
+    "id": 73,
+    "equipment": "COMPRSSOR GUDANG 2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "294 liter",
+    "note": "N/A",
+    "location": "Workshop Tubing 502",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 74,
+    "equipment": "COMPRSSOR GUDANG 3A",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "1334 liter",
+    "note": "No. Seri: 2/UI/XI/05",
+    "location": "Ruang Kompressor Gedung Ekspansi",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 75,
+    "equipment": "COMPRSSOR GUDANG 3B",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "1580 liter",
+    "note": "No. Seri: 2/UI/XI/05",
+    "location": "Ruang Kompressor Gedung Ekspansi",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 76,
+    "equipment": "COMPRSSOR GUDANG 4",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "176 liter",
+    "note": "N/A",
+    "location": "Workshop MTC",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 77,
+    "equipment": "COMPRSSOR GUDANG 10",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "1766 liter",
+    "note": "07-2007",
+    "location": "Area Varnish",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 78,
+    "equipment": "COMPRSSOR GUDANG 11",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "124 liter",
+    "note": "N/A",
+    "location": "Tubing K 507",
+    "lastTest": "2025-12-12",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "8": 7
+        },
+        "actual": {
+          "12": 12
+        }
+      },
+      "2026": {
+        "planned": {
+          "12": 12
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 79,
+    "equipment": "C-Hooks 2.1 2T",
+    "brand": "",
+    "validity": "3 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 2.5",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 7
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 80,
+    "equipment": "C-Hooks 2.2 4T",
+    "brand": "",
+    "validity": "3 TAHUN",
+    "capacity": "4 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 2.5",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 7
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 81,
+    "equipment": "C-Hooks 3.1 3T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "3 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 3.4",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 7
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 82,
+    "equipment": "C-Hooks 6.1 20T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "20 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 6.1",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 7
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 83,
+    "equipment": "C-Hooks 6.2 8T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "8 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 6.2",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 7
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 84,
+    "equipment": "C-Hooks 6.3 5T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 6.2",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 7
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 85,
+    "equipment": "C-Hooks 8.1 20T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "20 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 8.1",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 86,
+    "equipment": "C-Hooks 9.1 30T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "30 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 9.1",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 87,
+    "equipment": "C-Hooks 9.2 8T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "8 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 9.2",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 88,
+    "equipment": "C-Hooks 9.3 5T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 9.2",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 89,
+    "equipment": "C-Hooks 10.1 5T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 10.4",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 90,
+    "equipment": "C-Hooks 11.1 4T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "4 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 11.4",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 91,
+    "equipment": "C-Hooks 11.2 2T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "2 Ton",
+    "note": "",
+    "location": "Caddy crane Gd 11.4",
+    "lastTest": "2025-03-13",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {
+          "3": 13
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 13
+        },
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 92,
+    "equipment": "C-Hooks 3.2 3.5T",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "5 Ton",
+    "note": "",
+    "location": "",
+    "lastTest": "",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 6
+        },
+        "actual": {}
+      },
+      "2026": {
+        "planned": {},
+        "actual": {
+          "8": 5
+        }
+      }
+    }
+  },
+  {
+    "id": 93,
+    "equipment": "Mesin Bubut Manual-1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 15041280",
+    "location": "Gd 13 (Dekat Swaging 502)",
+    "lastTest": "2024-10-31",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "2": 18
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 94,
+    "equipment": "Mesin Bubut CNC-1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 911450",
+    "location": "Area Workshop",
+    "lastTest": "2024-10-31",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "2": 18
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 95,
+    "equipment": "Mesin Milling Manual-1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 20803661",
+    "location": "Area Workshop",
+    "lastTest": "2024-10-31",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "2": 18
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 96,
+    "equipment": "Mesin Asah Gergaji CNC",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 10301204",
+    "location": "Area Workshop",
+    "lastTest": "2024-10-31",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "2": 18
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 97,
+    "equipment": "Mesin Grinding-1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 133022",
+    "location": "Area Workshop",
+    "lastTest": "2024-10-31",
+    "schedule": {
+      "2025": {
+        "planned": {},
+        "actual": {}
+      },
+      "2026": {
+        "planned": {
+          "2": 18
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 98,
+    "equipment": "Mesin Bubut Manual-2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 00632A-TOP",
+    "location": "Area Workshop",
+    "lastTest": "2025-03-11",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 27
+        },
+        "actual": {
+          "3": 11
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 11
+        },
+        "actual": {
+          "7": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 99,
+    "equipment": "Mesin Bubut CNC-2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 911423",
+    "location": "Area Workshop",
+    "lastTest": "2025-03-11",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 27
+        },
+        "actual": {
+          "3": 11
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 11
+        },
+        "actual": {
+          "7": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 100,
+    "equipment": "Mesin Milling Manual-2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 90930979",
+    "location": "Area Workshop",
+    "lastTest": "2025-03-11",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 27
+        },
+        "actual": {
+          "3": 11
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 11
+        },
+        "actual": {
+          "7": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 101,
+    "equipment": "Mesin Asah Gergaji Manual-1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: ASG 501",
+    "location": "Area Workshop",
+    "lastTest": "2025-03-11",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "2": 27
+        },
+        "actual": {
+          "3": 11
+        }
+      },
+      "2026": {
+        "planned": {
+          "3": 11
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 102,
+    "equipment": "Mesin Bubut Manual-3",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 503",
+    "location": "Area Workshop",
+    "lastTest": "2025-08-05",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "8": 5
+        }
+      },
+      "2026": {
+        "planned": {
+          "8": 5
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 103,
+    "equipment": "Mesin Bubut CNC-3",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 92A089/3 SKF",
+    "location": "Area Workshop",
+    "lastTest": "2025-08-05",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "8": 5
+        }
+      },
+      "2026": {
+        "planned": {
+          "8": 5
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 104,
+    "equipment": "Mesin Milling Manual-3",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: B1003021",
+    "location": "Area Workshop",
+    "lastTest": "2025-08-05",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "8": 5
+        }
+      },
+      "2026": {
+        "planned": {
+          "8": 5
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 105,
+    "equipment": "Mesin Scrap-1",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 4504317",
+    "location": "Area Workshop",
+    "lastTest": "2025-08-05",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "6": 5
+        },
+        "actual": {
+          "8": 5
+        }
+      },
+      "2026": {
+        "planned": {
+          "8": 5
+        },
+        "actual": {
+          "9": 3
+        }
+      }
+    }
+  },
+  {
+    "id": 106,
+    "equipment": "Mesin Bubut Manual-4",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: JD2240",
+    "location": "Area Workshop",
+    "lastTest": "2025-11-30",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "9": 4
+        },
+        "actual": {
+          "11": 30
+        }
+      },
+      "2026": {
+        "planned": {
+          "11": 30
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 107,
+    "equipment": "Mesin Bubut Manual-5",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "Menunggu hasil riksa uji",
+    "location": "Area Workshop",
+    "lastTest": "2025-11-30",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "9": 4
+        },
+        "actual": {
+          "11": 30
+        }
+      },
+      "2026": {
+        "planned": {
+          "11": 30
+        },
+        "actual": {}
+      }
+    }
+  },
+  {
+    "id": 108,
+    "equipment": "Mesin Asah Gergaji Manual-2",
+    "brand": "",
+    "validity": "1 TAHUN",
+    "capacity": "",
+    "note": "No. Seri: 4504317",
+    "location": "Area Workshop",
+    "lastTest": "2025-11-30",
+    "schedule": {
+      "2025": {
+        "planned": {
+          "9": 4
+        },
+        "actual": {
+          "11": 30
+        }
+      },
+      "2026": {
+        "planned": {
+          "11": 30
+        },
+        "actual": {
+          "7": 3
+        }
+      }
+    }
+  }
+]

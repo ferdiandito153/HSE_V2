@@ -1,0 +1,95 @@
+
+export const APP_NAME = "HSE V2";
+
+export const ROLES = {
+  ADMIN: "ADMIN",
+  HSE: "HSE",
+};
+
+export const NAVIGATION = [
+  {
+    group: "OVERVIEW",
+    items: [
+      { key: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    ],
+  },
+  {
+    group: "BANTUAN",
+    items: [
+      { key: "guide", label: "Panduan Penggunaan", icon: "BookOpenCheck" },
+    ],
+  },
+  {
+    group: "HSE MANAGEMENT",
+    items: [
+      { key: "reports", label: "HSE Reports", icon: "FileText" },
+      { key: "inspection", label: "Safety Inspection", icon: "ClipboardCheck" },
+      { key: "apar", label: "APAR", icon: "Flame" },
+      { key: "riksa", label: "Riksa Uji", icon: "Gauge" },
+      { key: "hiradc", label: "HIRADC / IBPR", icon: "ShieldAlert" },
+      { key: "jsa", label: "JSA & PTM", icon: "FileCheck2" },
+    ],
+  },
+  {
+    group: "SYSTEM",
+    adminOnly: true,
+    items: [
+      { key: "users", label: "User Management", icon: "Users" },
+      { key: "master", label: "Master Data", icon: "Database" },
+      { key: "audit", label: "Audit Logs", icon: "Activity" },
+      { key: "settings", label: "Settings", icon: "Settings" },
+    ],
+  },
+];
+
+export const MODULE_CONFIG = {
+  reports: {
+    title: "HSE Reports",
+    subtitle: "Pelaporan kejadian dan kondisi keselamatan kerja",
+    description: "Near Miss, Incident, Accident, dan Unsafe Condition",
+  },
+  inspection: {
+    title: "Safety Inspection",
+    subtitle: "Pengelolaan inspeksi dan tindak lanjut temuan",
+    description: "Checklist, temuan, PIC, dan corrective action",
+  },
+  apar: {
+    title: "APAR Management",
+    subtitle: "Monitoring alat pemadam api ringan",
+    description: "Data unit, lokasi, kondisi, dan jadwal pemeriksaan",
+  },
+  riksa: {
+    title: "Riksa Uji",
+    subtitle: "Monitoring kelayakan dan sertifikasi peralatan",
+    description: "Data alat, sertifikat, dan masa berlaku riksa uji",
+  },
+  hiradc: {
+    title: "HIRADC / IBPR",
+    subtitle: "Hazard Identification, Risk Assessment and Determining Control",
+    description: "Identifikasi bahaya, penilaian risiko, dan pengendalian",
+  },
+  jsa: {
+    title: "JSA & SIKA",
+    subtitle: "Analisis keselamatan kerja dan penerbitan surat izin kerja aman",
+    description: "JSA vendor, tinjauan HSE, dan izin kerja SIKA",
+  },
+  guide: {
+    title: "Panduan Penggunaan",
+    subtitle: "Petunjuk singkat untuk menggunakan modul HSE V2",
+    description: "Kenali fungsi dan alur penggunaan setiap modul",
+  },
+};
+
+export const REPORT_TYPES = [
+  "NEAR MISS",
+  "INCIDENT",
+  "ACCIDENT",
+  "UNSAFE CONDITION",
+  "UNSAFE ACTION",
+];
+
+export const STATUS_OPTIONS = [
+  "OPEN",
+  "IN PROGRESS",
+  "CLOSED",
+];
