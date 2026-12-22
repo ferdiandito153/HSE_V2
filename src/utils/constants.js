@@ -69,9 +69,9 @@ export const MODULE_CONFIG = {
     description: "Identifikasi bahaya, penilaian risiko, dan pengendalian",
   },
   jsa: {
-    title: "JSA & SIKA",
-    subtitle: "Analisis keselamatan kerja dan penerbitan surat izin kerja aman",
-    description: "JSA vendor, tinjauan HSE, dan izin kerja SIKA",
+    title: "JSA & PTM",
+    subtitle: "Analisis keselamatan kerja dan penerbitan permit to work",
+    description: "JSA vendor, tinjauan HSE, dan izin kerja PTM",
   },
   guide: {
     title: "Panduan Penggunaan",
