@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
@@ -110,6 +110,36 @@ const conditionFilters = [
   { value: "Belum diperiksa", label: "Belum diperiksa", tone: "attention" },
 ];
 
+// Mapping nama lokasi (actual_location) â†’ file PDF denah
+const LOCATION_LAYOUT_MAP = {
+  "Gudang 14 Ekspansi":        "/denah/PJ-APAR-GD-14-Ekspansi-Edi-S.pdf",
+  "Gudang 1 Eksisting":        "/denah/PJ-APAR-GD-1-Eksisting-M-Anam.pdf",
+  "Gudang 2 Eksisting":        "/denah/PJ-APAR-GD-2-Eksisting-Nasoka.pdf",
+  "Gudang 3 Eksisting":        "/denah/PJ-APAR-GD-3-Eksisting-Edi-Suharno.pdf",
+  "Gudang 5 Eksisting":        "/denah/PJ-APAR-GD-5-Eksisting-Sugeng-I.pdf",
+  "Gudang 6 Eksisting":        "/denah/PJ-APAR-GD-6-Eksisting-Tarko.pdf",
+  "Gudang 7-8-9 Ekspansi":     "/denah/PJ-APAR-GD-7-8-9-Ekspansi-Iman-M.pdf",
+  "Gudang 10 Ekspansi":        "/denah/PJ-APAR-GD-10-Ekspansi-Slamet-R.pdf",
+  "Gudang 11 Ekspansi":        "/denah/PJ-APAR-GD-11-Ekspansi-Wahyudin.pdf",
+  "Gudang 12 Ekspansi":        "/denah/PJ-APAR-GD-12-Ekspansi-Suhendi-K.pdf",
+  "Gudang 13 Ekspansi":        "/denah/PJ-APAR-GD-13-Ekspansi-Tarko.pdf",
+  "Office Eksisting LT-1":     "/denah/PJ-APAR-Office-Eksisting-LT-1-Erik.pdf",
+  "Office Eksisting LT-2":     "/denah/PJ-APAR-Office-Eksisting-LT-2-Erik.pdf",
+  "Office Ekspansi LT-1":      "/denah/PJ-APAR-Office-Ekspansi-LT-1-Suripto.pdf",
+  "Office Ekspansi LT-2":      "/denah/PJ-APAR-Office-Ekspansi-LT-2-Suripto.pdf",
+};
+
+function getLayoutFile(location) {
+  if (!location) return null;
+  // Cek exact match dulu
+  if (LOCATION_LAYOUT_MAP[location]) return LOCATION_LAYOUT_MAP[location];
+  // Fuzzy match â€” cari key yang terkandung di nama lokasi
+  const loc = location.toLowerCase();
+  for (const [key, file] of Object.entries(LOCATION_LAYOUT_MAP)) {
+    if (loc.includes(key.toLowerCase()) || key.toLowerCase().includes(loc)) return file;
+  }
+  return null;
+}
 export default function APAR({ token, notify }) {
   const [equipment, setEquipment] = useState([]);
   const [schedules, setSchedules] = useState([]);
@@ -123,6 +153,7 @@ export default function APAR({ token, notify }) {
   const [saving, setSaving] = useState(false);
   const [importingInventory, setImportingInventory] = useState(false);
   const [cleaningDemo, setCleaningDemo] = useState(false);
+  const [detailTab, setDetailTab] = useState("list"); // "list" | "denah"
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -431,19 +462,19 @@ export default function APAR({ token, notify }) {
       <section className="apar-summary" aria-label="Ringkasan APAR">
         <article className="apar-summary-card">
           <span className="apar-summary-icon total"><Flame size={17} /></span>
-          <div><small>APAR Aktif</small><strong>{loading ? "—" : activeEquipment.length}</strong><span>tercatat di sheet</span></div>
+          <div><small>APAR Aktif</small><strong>{loading ? "â€”" : activeEquipment.length}</strong><span>tercatat di sheet</span></div>
         </article>
         <article className="apar-summary-card">
           <span className="apar-summary-icon good"><MapPin size={17} /></span>
-          <div><small>Lokasi</small><strong>{loading ? "—" : locationNames.length}</strong><span>berdasarkan lokasi aktual</span></div>
+          <div><small>Lokasi</small><strong>{loading ? "â€”" : locationNames.length}</strong><span>berdasarkan lokasi aktual</span></div>
         </article>
         <article className="apar-summary-card">
           <span className="apar-summary-icon attention"><ClipboardCheck size={17} /></span>
-          <div><small>Pernah diperiksa</small><strong>{loading ? "—" : inspectedCount}</strong><span>memiliki tanggal aktual</span></div>
+          <div><small>Pernah diperiksa</small><strong>{loading ? "â€”" : inspectedCount}</strong><span>memiliki tanggal aktual</span></div>
         </article>
         <article className="apar-summary-card">
           <span className="apar-summary-icon damaged"><CalendarDays size={17} /></span>
-          <div><small>Jadwal belum aktual</small><strong>{loading ? "—" : plannedCount}</strong><span>masih menunggu realisasi</span></div>
+          <div><small>Jadwal belum aktual</small><strong>{loading ? "â€”" : plannedCount}</strong><span>masih menunggu realisasi</span></div>
         </article>
       </section>
 
@@ -496,7 +527,7 @@ export default function APAR({ token, notify }) {
                 <span>{label}</span>
                 <b>
                   {loading
-                    ? "—"
+                    ? "â€”"
                     : value === "Semua"
                       ? activeEquipment.length
                       : statusCounts[value]}
@@ -518,7 +549,7 @@ export default function APAR({ token, notify }) {
                   type="button"
                   key={location}
                   className={`apar-location-card${isSelected ? " selected" : ""}`}
-                  onClick={() => setSelectedLocation(location)}
+                  onClick={() => { setSelectedLocation(location); setDetailTab("list"); }}
                   aria-pressed={isSelected}
                 >
                   <span className="apar-location-pin"><MapPin size={17} /></span>
@@ -562,55 +593,114 @@ export default function APAR({ token, notify }) {
                   <p><MapPin size={13} /> {locationEquipment.length} APAR aktif</p>
                 </div>
               </div>
-              <div className="apar-detail-toolbar">
-                <div>
-                  <b>Daftar APAR di lokasi ini</b>
-                  <span>Data inventaris dan pemeriksaan dari Google Sheets</span>
-                </div>
+
+              {/* Tab switcher */}
+              <div className="apar-detail-tabs">
+                <button
+                  type="button"
+                  className={`apar-detail-tab${detailTab === "list" ? " active" : ""}`}
+                  onClick={() => setDetailTab("list")}
+                >
+                  <Flame size={14} /> Daftar APAR
+                </button>
+                <button
+                  type="button"
+                  className={`apar-detail-tab${detailTab === "denah" ? " active" : ""}`}
+                  onClick={() => setDetailTab("denah")}
+                >
+                  <MapPin size={14} /> Denah Lokasi
+                </button>
               </div>
-              <div className="apar-unit-list">
-                {locationEquipment.map((item) => {
-                  const itemSchedules = schedulesByEquipment[String(item.equipment_id)] || [];
-                  const currentSchedule = latestSchedule(itemSchedules);
-                  const currentInspection = latestInspection(itemSchedules);
-                  const conditionStatus = statusByEquipment.get(String(item.equipment_id));
-                  const conditionClass = getConditionClass(conditionStatus);
-                  return (
-                    <article className={`apar-unit-card ${conditionClass}`} key={item.equipment_id}>
-                      <div className="apar-unit-main">
-                        <span className="apar-unit-icon"><Flame size={17} /></span>
-                        <div>
-                          <b>{item.equipment_no || item.equipment_id} · APAR</b>
-                          <span>{item.equipment_name || "Jenis belum diisi"} · Volume {item.capacity || "belum diisi"}</span>
+
+              {detailTab === "list" ? (
+                <>
+                  <div className="apar-detail-toolbar">
+                    <div>
+                      <b>Daftar APAR di lokasi ini</b>
+                      <span>Data inventaris dan pemeriksaan dari Google Sheets</span>
+                    </div>
+                  </div>
+                  <div className="apar-unit-list">
+                    {locationEquipment.map((item) => {
+                      const itemSchedules = schedulesByEquipment[String(item.equipment_id)] || [];
+                      const currentSchedule = latestSchedule(itemSchedules);
+                      const currentInspection = latestInspection(itemSchedules);
+                      const conditionStatus = statusByEquipment.get(String(item.equipment_id));
+                      const conditionClass = getConditionClass(conditionStatus);
+                      return (
+                        <article className={`apar-unit-card ${conditionClass}`} key={item.equipment_id}>
+                          <div className="apar-unit-main">
+                            <span className="apar-unit-icon"><Flame size={17} /></span>
+                            <div>
+                              <b>{item.equipment_no || item.equipment_id} Â· APAR</b>
+                              <span>{item.equipment_name || "Jenis belum diisi"} Â· Volume {item.capacity || "belum diisi"}</span>
+                            </div>
+                            <span className={`apar-condition ${conditionClass}`}>{conditionStatus}</span>
+                          </div>
+                          <div className="apar-unit-facts">
+                            <div><small>Penanggung jawab</small><b>{getResponsiblePerson(item) || "Belum diisi"}</b></div>
+                            <div><small>Jenis</small><b>{item.equipment_name || "Belum diisi"}</b></div>
+                            <div><small>Volume</small><b>{item.capacity || "Belum diisi"}</b></div>
+                            <div><small>Tanggal refill</small><b>{formatDate(item.refill_date)}</b></div>
+                            <div><small>Tanggal kadaluarsa</small><b>{formatDate(item.expiration_date)}</b></div>
+                            <div><small>Tanggal periksa</small><b>{formatDate(currentInspection?.actual_date || item.last_inspection_date)}</b></div>
+                            <div><small>Status jadwal</small><b>{formatScheduleStatus(currentSchedule?.status)}</b></div>
+                            <div className="apar-note-fact"><small>Keterangan</small><b>{currentInspection?.actual_notes || getEquipmentNotes(item.notes) || "Belum ada keterangan"}</b></div>
+                          </div>
+                          <div className="apar-unit-actions">
+                            <button type="button" className="text-action" onClick={() => openEquipmentEditor(item)}>
+                              <Pencil size={13} /> Edit data APAR
+                            </button>
+                            <button type="button" className="text-action" onClick={() => openInspectionEditor(item)}>
+                              <Plus size={14} /> Catat pemeriksaan
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <div className="apar-detail-footnote">
+                    <AlertTriangle size={15} />
+                    <span>Status expired ditentukan dari tanggal kadaluarsa atau hasil pemeriksaan. Keterangan pemeriksaan menampilkan catatan hasil pemeriksaan.</span>
+                  </div>
+                </>
+              ) : (
+                /* Tab Denah */
+                <div className="apar-denah-panel">
+                  {(() => {
+                    const layoutFile = getLayoutFile(currentLocation);
+                    return layoutFile ? (
+                      <>
+                        <div className="apar-denah-toolbar">
+                          <span><MapPin size={13} /> Denah penempatan APAR â€” {currentLocation}</span>
+                          <a
+                            href={layoutFile}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="secondary-btn apar-denah-open"
+                          >
+                            Buka PDF â†—
+                          </a>
                         </div>
-                        <span className={`apar-condition ${conditionClass}`}>{conditionStatus}</span>
+                        <div className="apar-denah-embed">
+                          <iframe
+                            src={`${layoutFile}#toolbar=0&navpanes=0&scrollbar=0`}
+                            title={`Denah APAR ${currentLocation}`}
+                            className="apar-denah-iframe"
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="apar-denah-empty">
+                        <MapPin size={30} />
+                        <b>Denah belum tersedia</b>
+                        <span>Belum ada file denah untuk lokasi <b>{currentLocation}</b>.</span>
+                        <span className="apar-denah-hint">Tambahkan file PDF ke folder <code>/public/denah/</code> dan daftarkan di <code>LOCATION_LAYOUT_MAP</code>.</span>
                       </div>
-                      <div className="apar-unit-facts">
-                        <div><small>Penanggung jawab</small><b>{getResponsiblePerson(item) || "Belum diisi"}</b></div>
-                        <div><small>Jenis</small><b>{item.equipment_name || "Belum diisi"}</b></div>
-                        <div><small>Volume</small><b>{item.capacity || "Belum diisi"}</b></div>
-                        <div><small>Tanggal refill</small><b>{formatDate(item.refill_date)}</b></div>
-                        <div><small>Tanggal kadaluarsa</small><b>{formatDate(item.expiration_date)}</b></div>
-                        <div><small>Tanggal periksa</small><b>{formatDate(currentInspection?.actual_date || item.last_inspection_date)}</b></div>
-                        <div><small>Status jadwal</small><b>{formatScheduleStatus(currentSchedule?.status)}</b></div>
-                        <div className="apar-note-fact"><small>Keterangan</small><b>{currentInspection?.actual_notes || getEquipmentNotes(item.notes) || "Belum ada keterangan"}</b></div>
-                      </div>
-                      <div className="apar-unit-actions">
-                        <button type="button" className="text-action" onClick={() => openEquipmentEditor(item)}>
-                          <Pencil size={13} /> Edit data APAR
-                        </button>
-                        <button type="button" className="text-action" onClick={() => openInspectionEditor(item)}>
-                          <Plus size={14} /> Catat pemeriksaan
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-              <div className="apar-detail-footnote">
-                <AlertTriangle size={15} />
-                <span>Status expired ditentukan dari tanggal kadaluarsa atau hasil pemeriksaan. Keterangan pemeriksaan menampilkan catatan hasil pemeriksaan.</span>
-              </div>
+                    );
+                  })()}
+                </div>
+              )}
             </>
           ) : (
             <div className="apar-no-selection">
@@ -656,7 +746,7 @@ export default function APAR({ token, notify }) {
                       ? "Edit Data APAR"
                       : "Catat Pemeriksaan APAR"}
                 </h3>
-                <p className="muted">{modal.equipmentNo}{modal.equipmentName ? ` · ${modal.equipmentName}` : ""}</p>
+                <p className="muted">{modal.equipmentNo}{modal.equipmentName ? ` Â· ${modal.equipmentName}` : ""}</p>
               </div>
               <button type="button" className="icon-btn" aria-label="Tutup form" onClick={() => setModal(null)} disabled={saving}>
                 <X size={18} />
