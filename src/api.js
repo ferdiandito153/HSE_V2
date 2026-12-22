@@ -33,6 +33,11 @@ export async function api(action, payload = {}, token = "") {
 
   const raw = await response.text();
 
+console.log("GAS RESPONSE STATUS:", response.status);
+console.log("GAS RESPONSE URL:", response.url);
+console.log("GAS RESPONSE TYPE:", response.headers.get("content-type"));
+console.log("GAS RAW RESPONSE:", raw);
+
   let result;
 
   try {

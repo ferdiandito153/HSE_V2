@@ -65,6 +65,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   width: 42px; height: 42px; border: 1px solid #ffffff70; border-radius: 13px;
   display: grid; place-items: center; background: #ffffff17; color: #f2bf5e;
 }
+.brand-mark-logo {
+  background: #fff;
+  border-color: #ffffff50;
+  overflow: hidden;
+  padding: 3px;
+}
+.brand-mark-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .brand-light { font-weight: 500; color: #d7e8dc; }
 .art-copy { max-width: 545px; position: relative; z-index: 1; margin-top: -35px; }
 .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #f1c775; }

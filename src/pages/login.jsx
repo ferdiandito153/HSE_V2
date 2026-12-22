@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Activity, HardHat, Leaf, Shield, ShieldCheck } from "lucide-react";
+import { HardHat, Shield, ShieldCheck } from "lucide-react";
 import { api } from "../api";
 
 export default function Login({ onLogin }) {
@@ -32,8 +32,10 @@ export default function Login({ onLogin }) {
     <main className="login-shell">
       <section className="login-art">
         <div className="brand">
-          <div className="brand-mark"><HardHat size={25} /></div>
-          <span>HSE<span className="brand-light"> V2</span></span>
+          <div className="brand-mark brand-mark-logo">
+            <img src="/images/SPINDO.jpeg" alt="SPINDO" />
+          </div>
+          <span>HSE<span className="brand-light"> SPINDO 5</span></span>
         </div>
 
         <div className="art-body">
@@ -44,11 +46,6 @@ export default function Login({ onLogin }) {
               Satu ruang kendali untuk menjaga kesehatan, keselamatan,
               dan lingkungan kerja tetap terpantau.
             </p>
-            <div className="login-values">
-              <span><Activity size={14} /> Kesehatan</span>
-              <span><ShieldCheck size={14} /> Keselamatan</span>
-              <span><Leaf size={14} /> Lingkungan</span>
-            </div>
           </div>
 
           <div className="safety-visual" aria-hidden="true">
@@ -79,7 +76,7 @@ export default function Login({ onLogin }) {
         </div>
 
         <div className="art-foot">
-          <span>HSE / 01</span>
+          <span>HSE - PLANT KARAWANG</span>
           <span>HEALTH · SAFETY · ENVIRONMENT</span>
         </div>
       </section>
