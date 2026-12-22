@@ -147,7 +147,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   object-fit: contain;
 }
 .side-brand b { font-size: 18px; }
-.side-brand b span { color: #eab75b; }
+.side-brand b span { color: #fff; }
 .side-brand small { display: block; font-size: 8px; letter-spacing: 1.5px; color: #a6c1b2; margin-top: 3px; }
 .workspace {
   display: flex; align-items: center; gap: 10px; padding: 13px 10px; margin: 16px 0 12px;
