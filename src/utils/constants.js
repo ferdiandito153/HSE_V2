@@ -1,4 +1,4 @@
-
+﻿
 export const APP_NAME = "HSE V2";
 
 export const ROLES = {
@@ -27,7 +27,7 @@ export const NAVIGATION = [
       { key: "apar", label: "APAR", icon: "Flame" },
       { key: "riksa", label: "Riksa Uji", icon: "Gauge" },
       { key: "hiradc", label: "HIRADC / IBPR", icon: "ShieldAlert" },
-      { key: "jsa", label: "JSA & PTM", icon: "FileCheck2" },
+      { key: "jsa", label: "JSA & PTW", icon: "FileCheck2" },
     ],
   },
   {
@@ -69,9 +69,9 @@ export const MODULE_CONFIG = {
     description: "Identifikasi bahaya, penilaian risiko, dan pengendalian",
   },
   jsa: {
-    title: "JSA & PTM",
-    subtitle: "Analisis keselamatan kerja dan penerbitan permit to work",
-    description: "JSA vendor, tinjauan HSE, dan izin kerja PTM",
+    title: "JSA & PTW",
+    subtitle: "Job Safety Analysis dan penerbitan Permit to Work",
+    description: "JSA vendor, tinjauan HSE, dan izin kerja PTW (Permit to Work)",
   },
   guide: {
     title: "Panduan Penggunaan",

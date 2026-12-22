@@ -120,7 +120,7 @@ function statusLabel(status) {
     DRAFT: "Draft",
     SUBMITTED: "Menunggu tinjauan HSE",
     NEEDS_REVISION: "Perlu revisi",
-    PERMIT_ISSUED: "PTM diterbitkan",
+    PERMIT_ISSUED: "PTW diterbitkan",
   }[status] || status || "â€”";
 }
 
@@ -513,7 +513,7 @@ export default function JobSafety({ user, token, notify }) {
     setLoading(true);
     try {
       const result = await api("jsa.list", {}, token);
-      if (!Array.isArray(result)) throw new Error("Format data JSA/PTM dari backend tidak valid.");
+      if (!Array.isArray(result)) throw new Error("Format data JSA/PTW dari backend tidak valid.");
       setRecords(result);
       setError("");
     } catch (loadError) {
@@ -634,9 +634,9 @@ export default function JobSafety({ user, token, notify }) {
     setSaving(true);
     setError("");
     try {
-      await api("ptm.issue", { jsa_id: selectedRecord.jsa_id, permit: permitForm }, token);
+      await api("ptw.issue", { jsa_id: selectedRecord.jsa_id, permit: permitForm }, token);
       await loadRecords();
-      notify("PTM berhasil diterbitkan oleh HSE.");
+      notify("PTW berhasil diterbitkan oleh HSE.");
     } catch (issueError) {
       setError(issueError.message);
     } finally {
@@ -650,12 +650,12 @@ export default function JobSafety({ user, token, notify }) {
     setSaving(true);
     setError("");
     try {
-      await api("ptm.close", {
+      await api("ptw.close", {
         permit_id: selectedRecord.permit.permit_id,
         completion: completionForm,
       }, token);
       await loadRecords();
-      notify("Penyelesaian PTM berhasil dicatat.");
+      notify("Penyelesaian PTW berhasil dicatat.");
     } catch (closeError) {
       setError(closeError.message);
     } finally {
@@ -688,7 +688,7 @@ export default function JobSafety({ user, token, notify }) {
       <div className="page-heading">
         <div>
           <span className="eyebrow red">HSE MANAGEMENT</span>
-          <h1>JSA &amp; PTM</h1>
+          <h1>JSA &amp; PTW</h1>
           <p>Analisis keselamatan oleh vendor dan HSE, dilanjutkan dengan penerbitan permit to work.</p>
         </div>
         {mode !== "list" ? (
@@ -707,7 +707,7 @@ export default function JobSafety({ user, token, notify }) {
         <i />
         <div><span>2</span><b>HSE meninjau analisis</b></div>
         <i />
-        <div><span>3</span><b>HSE menerbitkan PTM</b></div>
+        <div><span>3</span><b>HSE menerbitkan PTW</b></div>
       </div>
 
       {error && <div className="jsa-error" role="alert">{error}</div>}
@@ -718,11 +718,11 @@ export default function JobSafety({ user, token, notify }) {
             <div><span>Total JSA</span><b>{counts.total}</b></div>
             <div><span>Menunggu HSE</span><b>{counts.waiting}</b></div>
             <div><span>Perlu Revisi</span><b>{counts.revision}</b></div>
-            <div><span>PTM Terbit</span><b>{counts.permit}</b></div>
+            <div><span>PTW Terbit</span><b>{counts.permit}</b></div>
           </div>
           <section className="jsa-list-panel">
             <div className="jsa-list-heading">
-              <div><h2>Daftar Analisis &amp; Izin Kerja</h2><p>JSA yang telah dibuat beserta status tinjauan dan izin PTM.</p></div>
+              <div><h2>Daftar Analisis &amp; Izin Kerja</h2><p>JSA yang telah dibuat beserta status tinjauan dan izin PTW.</p></div>
               <button type="button" className="secondary-btn" onClick={loadRecords}>Muat ulang</button>
             </div>
             {loading ? <div className="jsa-empty">Memuat daftar JSA...</div> : visibleRecords.length === 0 ? (
@@ -817,7 +817,7 @@ export default function JobSafety({ user, token, notify }) {
             <div><span className={`jsa-status ${statusClass(selectedRecord.status)}`}>{statusLabel(selectedRecord.status)}</span><h2>{selectedRecord.jsa.jobName}</h2><p>{selectedRecord.jsa_no} · {selectedRecord.jsa.company} · {selectedRecord.jsa.location}</p></div>
             <div className="jsa-document-actions">
               <button type="button" className="secondary-btn" onClick={() => printDocument(selectedRecord, "jsa")}><Printer size={15} /> Cetak JSA</button>
-              {selectedRecord.permit && <button type="button" className="secondary-btn" onClick={() => printDocument(selectedRecord, "sika")}><Printer size={15} /> Cetak PTM</button>}
+              {selectedRecord.permit && <button type="button" className="secondary-btn" onClick={() => printDocument(selectedRecord, "sika")}><Printer size={15} /> Cetak PTW</button>}
               {["DRAFT", "NEEDS_REVISION"].includes(selectedRecord.status) && <button type="button" className="secondary-btn" onClick={() => editRecord(selectedRecord)}>Edit JSA</button>}
               {selectedRecord.status === "DRAFT" && <button type="button" className="primary-btn compact" disabled={saving} onClick={() => submitExisting(selectedRecord)}><Send size={15} /> Kirim ke HSE</button>}
             </div>
@@ -830,9 +830,9 @@ export default function JobSafety({ user, token, notify }) {
 
           {isHse && selectedRecord.status === "SUBMITTED" && (
             <section className="jsa-review-panel">
-              <div className="jsa-section-title"><span><ShieldCheck size={18} /></span><div><h2>Tinjauan HSE</h2><p>Periksa pengendalian dan kecukupan persyaratan sebelum menerbitkan PTM.</p></div></div>
+              <div className="jsa-section-title"><span><ShieldCheck size={18} /></span><div><h2>Tinjauan HSE</h2><p>Periksa pengendalian dan kecukupan persyaratan sebelum menerbitkan PTW.</p></div></div>
               {!permitForm ? (
-                <button type="button" className="primary-btn compact" onClick={() => setPermitForm(getPermitDraft(selectedRecord.jsa, user))}><FileCheck2 size={15} /> Tinjau &amp; siapkan PTM</button>
+                <button type="button" className="primary-btn compact" onClick={() => setPermitForm(getPermitDraft(selectedRecord.jsa, user))}><FileCheck2 size={15} /> Tinjau &amp; siapkan PTW</button>
               ) : (
                 <form onSubmit={issuePermit}>
                   <div className="jsa-form-grid">
@@ -858,7 +858,7 @@ export default function JobSafety({ user, token, notify }) {
                   </div>
                   <div className="jsa-form-actions">
                     <button type="button" className="secondary-btn" onClick={() => setPermitForm(null)}>Batal</button>
-                    <button type="submit" className="primary-btn compact" disabled={saving}><Check size={15} /> {saving ? "Menerbitkan..." : "Terbitkan PTM"}</button>
+                    <button type="submit" className="primary-btn compact" disabled={saving}><Check size={15} /> {saving ? "Menerbitkan..." : "Terbitkan PTW"}</button>
                   </div>
                 </form>
               )}
@@ -882,7 +882,7 @@ export default function JobSafety({ user, token, notify }) {
                     <Field label="Dilaporkan oleh" value={completionForm.reportedBy} onChange={(value) => setCompletionForm({ ...completionForm, reportedBy: value })} required />
                     <Field label="Catatan" value={completionForm.notes} onChange={(value) => setCompletionForm({ ...completionForm, notes: value })} />
                   </div>
-                  <button type="submit" className="secondary-btn" disabled={saving}><Check size={15} /> Catat penyelesaian PTM</button>
+                  <button type="submit" className="secondary-btn" disabled={saving}><Check size={15} /> Catat penyelesaian PTW</button>
                 </form>
               )}
             </section>
