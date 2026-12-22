@@ -672,14 +672,14 @@ export default function APAR({ token, notify }) {
                     return layoutFile ? (
                       <>
                         <div className="apar-denah-toolbar">
-                          <span><MapPin size={13} /> Denah penempatan APAR â€” {currentLocation}</span>
+                          <span><MapPin size={13} /> Denah penempatan APAR - {currentLocation}</span>
                           <a
                             href={layoutFile}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="secondary-btn apar-denah-open"
                           >
-                            Buka PDF â†—
+                            Buka PDF ↗
                           </a>
                         </div>
                         <div className="apar-denah-embed">

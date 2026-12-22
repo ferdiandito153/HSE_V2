@@ -1,4 +1,4 @@
-
+﻿
 import {
   Activity,
   BookOpenCheck,
@@ -66,7 +66,7 @@ export default function Sidebar({
           </div>
 
           <div>
-            <b>HSE <span>SPINDO 5</span></b>
+            <b>HSE SPINDO 5</b>
             <small>HEALTH · SAFETY · ENVIRONMENT</small>
           </div>
 
