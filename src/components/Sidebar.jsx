@@ -11,7 +11,6 @@ import {
   Gauge,
   LayoutDashboard,
   LogOut,
-  HardHat,
   Settings,
   ShieldAlert,
   Users,
@@ -62,12 +61,12 @@ export default function Sidebar({
 
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="side-brand">
-          <div className="brand-mark">
-            <HardHat size={22} />
+          <div className="brand-mark side-brand-logo">
+            <img src="/images/SPINDO.jpeg" alt="SPINDO" />
           </div>
 
           <div>
-            <b>HSE <span>V2</span></b>
+            <b>HSE <span>SPINDO 5</span></b>
             <small>HEALTH · SAFETY · ENVIRONMENT</small>
           </div>
 

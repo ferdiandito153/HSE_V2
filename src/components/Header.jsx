@@ -24,7 +24,7 @@ export default function Header({ user, page, onMenuClick }) {
       </button>
 
       <div className="breadcrumb">
-        HSE Management <span>/</span> <b>{title}</b>
+        HSE SPINDO 5 <span>/</span> <b>{title}</b>
       </div>
 
       <div className="top-actions">
