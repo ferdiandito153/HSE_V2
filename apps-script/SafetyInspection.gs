@@ -67,7 +67,14 @@ var SafetyInspectionAPI = {
         photo_after_file_id: photoAfterId,
         reported_by: existing ? existing.reported_by : user.user_id,
         created_at: existing ? existing.created_at : now,
-        updated_at: now
+        updated_at: now,
+        inspector: inspection.inspector,
+        team_lead: inspection.teamLead,
+        reference: inspection.reference,
+        resolved_method: inspection.resolvedMethod,
+        feedback_note: inspection.feedbackNote,
+        feedback_date: inspection.feedbackDate,
+        hazard_type: inspection.hazardType
       };
 
       if (existing) {
@@ -159,10 +166,23 @@ function safetyInspectionEnsureSchemas_() {
     "photo_after_file_id",
     "reported_by",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "inspector",
+    "team_lead",
+    "reference",
+    "resolved_method",
+    "feedback_note",
+    "feedback_date",
+    "hazard_type"
   ];
+  var legacyHeaders = headers.slice(0, 18);
+
   var existingSchema = HSE.SCHEMA[SAFETY_INSPECTION_TABLE];
-  if (existingSchema && existingSchema.join("|") !== headers.join("|")) {
+  if (
+    existingSchema &&
+    existingSchema.join("|") !== headers.join("|") &&
+    existingSchema.join("|") !== legacyHeaders.join("|")
+  ) {
     throw err_("SCHEMA", "Header definition mismatch: " + SAFETY_INSPECTION_TABLE);
   }
   HSE.SCHEMA[SAFETY_INSPECTION_TABLE] = headers;
@@ -173,8 +193,18 @@ function safetyInspectionEnsureSchemas_() {
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   } else {
-    var currentHeaders = sheet.getRange(1, 1, 1, headers.length).getValues()[0].map(String);
-    if (currentHeaders.join("|") !== headers.join("|")) {
+    var lastColumn = sheet.getLastColumn();
+    var currentHeaders = lastColumn
+      ? sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(String)
+      : [];
+    if (currentHeaders.join("|") === headers.join("|")) {
+      // Sheet already uses the new 25-column schema.
+    } else if (currentHeaders.join("|") === legacyHeaders.join("|")) {
+      // Legacy 18-column sheet: append the new buku besar columns in place.
+      sheet
+        .getRange(1, legacyHeaders.length + 1, 1, headers.length - legacyHeaders.length)
+        .setValues([headers.slice(legacyHeaders.length)]);
+    } else {
       throw err_("SCHEMA", "Header mismatch: " + SAFETY_INSPECTION_TABLE);
     }
   }
@@ -194,7 +224,13 @@ function safetyInspectionNormalize_(input) {
     finding: 4000,
     recommendation: 4000,
     correctiveAction: 4000,
-    pic: 200
+    pic: 200,
+    inspector: 200,
+    teamLead: 200,
+    reference: 2000,
+    resolvedMethod: 200,
+    feedbackNote: 400,
+    hazardType: 120
   };
   var normalized = {};
 
@@ -213,6 +249,9 @@ function safetyInspectionNormalize_(input) {
   normalized.date = safetyInspectionValidateDate_(input.date, "date");
   normalized.dueDate = input.dueDate
     ? safetyInspectionValidateDate_(input.dueDate, "dueDate")
+    : "";
+  normalized.feedbackDate = input.feedbackDate
+    ? safetyInspectionValidateDate_(input.feedbackDate, "feedbackDate")
     : "";
   normalized.status = String(input.status || "OPEN").trim().toUpperCase();
 
@@ -334,7 +373,14 @@ function safetyInspectionDecode_(record) {
     hasPhotoAfter: Boolean(record.photo_after_file_id),
     reported_by: String(record.reported_by || ""),
     created_at: record.created_at || "",
-    updated_at: record.updated_at || ""
+    updated_at: record.updated_at || "",
+    inspector: String(record.inspector || ""),
+    teamLead: String(record.team_lead || ""),
+    reference: String(record.reference || ""),
+    resolvedMethod: String(record.resolved_method || ""),
+    feedbackNote: String(record.feedback_note || ""),
+    feedbackDate: safetyInspectionDateOnly_(record.feedback_date),
+    hazardType: String(record.hazard_type || "")
   };
 }
 

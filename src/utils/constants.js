@@ -97,3 +97,7 @@ export const STATUS_OPTIONS = [
 // Tautan formulir pendataan/inspeksi APAR eksternal (mis. Google Form).
 // Isi VITE_APAR_FORM_URL di .env.local agar tombol "Formulir Pendataan APAR" tampil.
 export const APAR_FORM_URL = import.meta.env.VITE_APAR_FORM_URL || "";
+
+// Tautan formulir inspeksi safety eksternal (mis. Google Form).
+// Isi VITE_SAFETY_INSPECTION_FORM_URL di .env.local agar tombol "Formulir Inspeksi" tampil.
+export const SAFETY_INSPECTION_FORM_URL = import.meta.env.VITE_SAFETY_INSPECTION_FORM_URL || "";

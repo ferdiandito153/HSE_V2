@@ -3,6 +3,7 @@ import {
   CalendarDays,
   Camera,
   ClipboardCheck,
+  ExternalLink,
   Pencil,
   Plus,
   RefreshCw,
@@ -11,25 +12,62 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../api";
+import { SAFETY_INSPECTION_FORM_URL } from "../utils/constants";
 
 const departments = [
-  "HRGA & HSE",
-  "Reprocessing",
+  "Warehouse",
   "Tubing",
-  "MTC & ENG",
+  "GA",
+  "Maintenance",
+  "Finishing",
+  "Quality",
+  "HRGA & HSE",
+  "Engineering",
   "PPIC & Delivery",
   "QA & QC",
   "Sales",
   "Purchasing",
   "FICO",
-  "MPD",
-  "PBS",
   "IT",
-  "Warehouse (Raw Material)",
+];
+
+const inspectors = ["Iman", "Astyo", "Wahyudin"];
+const teamLeads = ["Ollyvianti", "Harto Budi", "Desta", "Didik Yanuari", "Indrawan"];
+const hazardTypes = [
+  "Terpeleset",
+  "Terjepit",
+  "Tertimpa",
+  "Terperosok",
+  "Kebakaran & Konsleting",
+  "Pekerjaan Panas",
+  "Tersengat Listrik",
+  "Jatuh dari Ketinggian",
+  "Terkena Bahan Kimia",
+  "Lainnya",
+];
+const resolvedMethods = [
+  "Memperbaiki, Mengganti",
+  "Pembersihan",
+  "Penggantian",
+  "Pelatihan / Sosialisasi",
+  "Pemasangan Rambu",
+  "Lainnya",
 ];
 
 const inspectionStatuses = ["OPEN", "IN PROGRESS", "CLOSED"];
 const maxPhotoBytes = 700 * 1024;
+
+function feedbackLabel(finding) {
+  if (finding.feedbackNote) return finding.feedbackNote;
+  if (finding.status === "CLOSED") return "Telah diperbaiki";
+  if (finding.status === "IN PROGRESS") return "Segera diperbaiki";
+  return "Open";
+}
+
+function statusClassName(finding) {
+  const base = String(finding.status || "").toLowerCase().replace(/\s+/g, "-");
+  return isOverdue(finding) ? `${base} overdue` : base;
+}
 
 function currentDate() {
   const date = new Date();
@@ -172,30 +210,44 @@ function FindingDetail({ finding, onClose, onEdit, token, user }) {
         </div>
 
         <dl className="inspection-detail-fields">
-          <div><dt>Tanggal</dt><dd>{finding.date || "—"}</dd></div>
-          <div><dt>Department / Area</dt><dd>{[finding.department, finding.area].filter(Boolean).join(" · ") || "—"}</dd></div>
-          <div><dt>Kategori / Risiko</dt><dd>{[finding.category, finding.risk].filter(Boolean).join(" · ") || "—"}</dd></div>
-          <div><dt>PIC</dt><dd>{finding.pic || "—"}</dd></div>
+          <div><dt>Tanggal Temuan</dt><dd>{finding.date || "—"}</dd></div>
+          <div><dt>Inspektor</dt><dd>{finding.inspector || "—"}</dd></div>
+          <div><dt>Unit Bertanggung Jawab</dt><dd>{finding.department || "—"}</dd></div>
+          <div><dt>Area Kerja</dt><dd>{finding.area || "—"}</dd></div>
+          <div><dt>Tim Penanggung Jawab</dt><dd>{finding.teamLead || "—"}</dd></div>
+          <div><dt>Jenis Potensi Bahaya</dt><dd>{finding.hazardType || "—"}</dd></div>
+          <div className="wide"><dt>Deskripsi Masalah</dt><dd>{finding.finding || "—"}</dd></div>
+          <div className="wide"><dt>Referensi</dt><dd>{finding.reference || "—"}</dd></div>
+          <div className="wide"><dt>Syarat Perbaikan</dt><dd>{finding.correctiveAction || finding.recommendation || "—"}</dd></div>
+          <div><dt>Cara Penyelesaian</dt><dd>{finding.resolvedMethod || "—"}</dd></div>
           <div>
-            <dt>Target penyelesaian</dt>
+            <dt>Target / Due Date</dt>
             <dd>
               {finding.dueDate || "—"}
               {isOverdue(finding) && <span className="inspection-overdue-badge">Terlambat</span>}
             </dd>
           </div>
-          <div><dt>Status</dt><dd>{finding.status || "—"}</dd></div>
-          <div className="wide"><dt>Rekomendasi</dt><dd>{finding.recommendation || "—"}</dd></div>
-          <div className="wide"><dt>Tindakan perbaikan</dt><dd>{finding.correctiveAction || "—"}</dd></div>
+          <div><dt>Umpan Balik</dt><dd>{feedbackLabel(finding)}</dd></div>
+          <div><dt>Waktu Umpan Balik</dt><dd>{finding.feedbackDate || "—"}</dd></div>
+          <div><dt>Orang Bertanggung Jawab</dt><dd>{finding.pic || "—"}</dd></div>
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <span className={`inspection-status ${statusClassName(finding)}`}>
+                {finding.status || "—"}
+              </span>
+            </dd>
+          </div>
         </dl>
 
         <div className="inspection-detail-photos">
           <ImageEvidence
-            label="Foto sebelum"
+            label="Gambar masalah"
             photo={photos.before}
             exists={finding.hasPhotoBefore}
           />
           <ImageEvidence
-            label="Foto sesudah"
+            label="Foto lokasi"
             photo={photos.after}
             exists={finding.hasPhotoAfter}
           />
@@ -205,14 +257,28 @@ function FindingDetail({ finding, onClose, onEdit, token, user }) {
   );
 }
 
-function InspectionField({ label, value, onChange, type = "text", required = false, wide = false }) {
+function InspectionField({ label, value, onChange, type = "text", required = false, wide = false, maxLength, list }) {
+  const listAttrs = list ? { list } : {};
   return (
     <label className={`incident-input-field${wide ? " wide" : ""}`}>
       <span>{label}{required ? " *" : ""}</span>
       {type === "textarea" ? (
-        <textarea value={value} onChange={onChange} required={required} rows={3} />
+        <textarea
+          value={value}
+          onChange={onChange}
+          required={required}
+          rows={3}
+          maxLength={maxLength}
+        />
       ) : (
-        <input type={type} value={value} onChange={onChange} required={required} />
+        <input
+          type={type}
+          value={value}
+          onChange={onChange}
+          required={required}
+          maxLength={maxLength}
+          {...listAttrs}
+        />
       )}
     </label>
   );
@@ -242,16 +308,23 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
   const [form, setForm] = useState(() => ({
     inspection_id: initial?.inspection_id || "",
     date: initial?.date || currentDate(),
+    inspector: initial?.inspector || "",
     department: initial?.department || "",
     area: initial?.area || "",
-    category: initial?.category || "",
-    risk: initial?.risk || "",
+    teamLead: initial?.teamLead || "",
+    hazardType: initial?.hazardType || "",
     finding: initial?.finding || "",
+    reference: initial?.reference || "",
     recommendation: initial?.recommendation || "",
     correctiveAction: initial?.correctiveAction || "",
+    resolvedMethod: initial?.resolvedMethod || "",
+    feedbackNote: initial?.feedbackNote || "",
+    feedbackDate: initial?.feedbackDate || "",
     pic: initial?.pic || "",
     dueDate: initial?.dueDate || "",
     status: initial?.status || "OPEN",
+    category: initial?.category || "",
+    risk: initial?.risk || "",
     photoBefore: null,
     photoAfter: null,
   }));
@@ -317,6 +390,12 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
   const availableDepartments = [...new Set(
     [...departments, form.department].filter(Boolean),
   )];
+  const availableHazardTypes = [...new Set(
+    [...hazardTypes, form.hazardType].filter(Boolean),
+  )];
+  const availableResolvedMethods = [...new Set(
+    [...resolvedMethods, form.resolvedMethod].filter(Boolean),
+  )];
 
   return (
     <div className="riksa-modal-backdrop" role="presentation" onClick={() => !saving && onClose()}>
@@ -346,6 +425,16 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
 
         {error && <div className="inspection-api-alert" role="alert">{error}</div>}
 
+        <datalist id="inspection-inspector-options">
+          {inspectors.map((item) => <option key={item} value={item} />)}
+        </datalist>
+        <datalist id="inspection-teamlead-options">
+          {teamLeads.map((item) => <option key={item} value={item} />)}
+        </datalist>
+        <datalist id="inspection-resolved-options">
+          {availableResolvedMethods.map((item) => <option key={item} value={item} />)}
+        </datalist>
+
         <div className="incident-input-grid inspection-form-grid">
           <InspectionField
             label="Tanggal inspeksi"
@@ -354,8 +443,15 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             value={form.date}
             onChange={(event) => updateField("date", event.target.value)}
           />
+          <InspectionField
+            label="Inspektor"
+            value={form.inspector}
+            maxLength={200}
+            list="inspection-inspector-options"
+            onChange={(event) => updateField("inspector", event.target.value)}
+          />
           <label className="incident-input-field">
-            <span>Department *</span>
+            <span>Unit / Department *</span>
             <select
               value={form.department}
               onChange={(event) => updateField("department", event.target.value)}
@@ -366,19 +462,82 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             </select>
           </label>
           <InspectionField
-            label="Area / lokasi"
+            label="Area kerja"
             value={form.area}
+            maxLength={200}
             onChange={(event) => updateField("area", event.target.value)}
           />
           <InspectionField
-            label="Kategori temuan"
-            value={form.category}
-            onChange={(event) => updateField("category", event.target.value)}
+            label="Tim penanggung jawab"
+            value={form.teamLead}
+            maxLength={200}
+            list="inspection-teamlead-options"
+            onChange={(event) => updateField("teamLead", event.target.value)}
+          />
+          <label className="incident-input-field">
+            <span>Jenis potensi bahaya</span>
+            <select
+              value={form.hazardType}
+              onChange={(event) => updateField("hazardType", event.target.value)}
+            >
+              <option value="">Pilih jenis bahaya</option>
+              {availableHazardTypes.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+          <InspectionField
+            label="Deskripsi masalah / temuan"
+            type="textarea"
+            required
+            wide
+            maxLength={4000}
+            value={form.finding}
+            onChange={(event) => updateField("finding", event.target.value)}
           />
           <InspectionField
-            label="Risiko"
-            value={form.risk}
-            onChange={(event) => updateField("risk", event.target.value)}
+            label="Referensi peraturan"
+            type="textarea"
+            wide
+            maxLength={2000}
+            value={form.reference}
+            onChange={(event) => updateField("reference", event.target.value)}
+          />
+          <InspectionField
+            label="Syarat perbaikan"
+            value={form.correctiveAction}
+            maxLength={4000}
+            onChange={(event) => updateField("correctiveAction", event.target.value)}
+          />
+          <InspectionField
+            label="Cara penyelesaian"
+            value={form.resolvedMethod}
+            maxLength={200}
+            list="inspection-resolved-options"
+            onChange={(event) => updateField("resolvedMethod", event.target.value)}
+          />
+          <InspectionField
+            label="Due date / target selesai"
+            type="date"
+            value={form.dueDate}
+            onChange={(event) => updateField("dueDate", event.target.value)}
+          />
+          <InspectionField
+            label="Umpan balik"
+            value={form.feedbackNote}
+            maxLength={400}
+            placeholder="Telah diperbaiki / Segera diperbaiki / Open"
+            onChange={(event) => updateField("feedbackNote", event.target.value)}
+          />
+          <InspectionField
+            label="Waktu umpan balik"
+            type="date"
+            value={form.feedbackDate}
+            onChange={(event) => updateField("feedbackDate", event.target.value)}
+          />
+          <InspectionField
+            label="Orang bertanggung jawab / PIC"
+            value={form.pic}
+            maxLength={200}
+            onChange={(event) => updateField("pic", event.target.value)}
           />
           <label className="incident-input-field">
             <span>Status</span>
@@ -386,47 +545,14 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
               {inspectionStatuses.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
-          <InspectionField
-            label="Temuan inspeksi"
-            type="textarea"
-            required
-            wide
-            value={form.finding}
-            onChange={(event) => updateField("finding", event.target.value)}
-          />
-          <InspectionField
-            label="Rekomendasi"
-            type="textarea"
-            wide
-            value={form.recommendation}
-            onChange={(event) => updateField("recommendation", event.target.value)}
-          />
-          <InspectionField
-            label="Tindakan perbaikan"
-            type="textarea"
-            wide
-            value={form.correctiveAction}
-            onChange={(event) => updateField("correctiveAction", event.target.value)}
-          />
-          <InspectionField
-            label="PIC"
-            value={form.pic}
-            onChange={(event) => updateField("pic", event.target.value)}
-          />
-          <InspectionField
-            label="Target penyelesaian"
-            type="date"
-            value={form.dueDate}
-            onChange={(event) => updateField("dueDate", event.target.value)}
-          />
           <PhotoUpload
-            label="Foto sebelum"
+            label="Foto masalah (sebelum)"
             currentPhoto={form.photoBefore}
             hasExistingPhoto={Boolean(initial?.hasPhotoBefore)}
             onChange={(event) => readPhoto("photoBefore", event)}
           />
           <PhotoUpload
-            label="Foto sesudah"
+            label="Foto lokasi (sesudah)"
             currentPhoto={form.photoAfter}
             hasExistingPhoto={Boolean(initial?.hasPhotoAfter)}
             onChange={(event) => readPhoto("photoAfter", event)}
@@ -531,6 +657,16 @@ export default function SafetyInspection({ token, notify, user }) {
             <i />
             {loading ? "Memuat data" : dataLoaded ? "Backend terhubung" : "Backend bermasalah"}
           </span>
+          {SAFETY_INSPECTION_FORM_URL && (
+            <a
+              className="secondary-btn"
+              href={SAFETY_INSPECTION_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={14} /> Formulir Inspeksi
+            </a>
+          )}
           <button className="primary-btn compact" type="button" onClick={openNewForm}>
             <Plus size={15} /> Tambah Temuan
           </button>
@@ -630,25 +766,30 @@ export default function SafetyInspection({ token, notify, user }) {
           <table className="inspection-table">
             <thead>
               <tr>
-                <th>No.</th>
-                <th>Tanggal</th>
-                <th>Department / Area</th>
-                <th>Kategori</th>
-                <th>Temuan Inspeksi</th>
-                <th>Rekomendasi / Tindakan</th>
-                <th>Foto Sebelum</th>
-                <th>Status</th>
-                <th>Foto Sesudah</th>
-                <th>PIC</th>
-                <th>Target Selesai</th>
+                <th>No</th>
+                <th>Tanggal Temuan</th>
+                <th>Deskripsi Masalah</th>
+                <th>Inspektor</th>
+                <th>Unit Bertanggung Jawab</th>
+                <th>Area Kerja</th>
+                <th>Tim PJ</th>
+                <th>Referensi</th>
+                <th>Gambar Masalah</th>
+                <th>Foto Lokasi</th>
+                <th>Syarat Perbaikan &amp; Due Date</th>
+                <th>Cara Penyelesaian</th>
+                <th>Umpan Balik</th>
+                <th>Waktu Umpan Balik</th>
+                <th>Orang Bertanggung Jawab</th>
+                <th>Jenis Potensi Bahaya</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={11} className="table-empty">Memuat data inspeksi...</td></tr>
+                <tr><td colSpan={16} className="table-empty">Memuat data inspeksi...</td></tr>
               ) : filteredFindings.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="table-empty">
+                  <td colSpan={16} className="table-empty">
                     {findings.length ? "Tidak ada temuan yang cocok dengan filter." : "Belum ada temuan yang bisa ditampilkan."}
                   </td>
                 </tr>
@@ -666,23 +807,33 @@ export default function SafetyInspection({ token, notify, user }) {
                   }}
                 >
                   <td>{finding.inspection_no || "—"}</td>
-                  <td>{finding.date || "—"}</td>
-                  <td>{[finding.department, finding.area].filter(Boolean).join(" · ") || "—"}</td>
-                  <td>{finding.category || "—"}</td>
+                  <td className="inspection-due-date">{finding.date || "—"}</td>
                   <td className="inspection-finding-cell">{finding.finding || "—"}</td>
-                  <td className="inspection-finding-cell">{finding.recommendation || finding.correctiveAction || "—"}</td>
-                  <td>{finding.hasPhotoBefore ? <Camera size={16} aria-label="Foto tersedia" /> : "—"}</td>
-                  <td>
-                    <span className={`inspection-status ${String(finding.status || "").toLowerCase().replace(/\s+/g, "-")}`}>
-                      {finding.status || "—"}
-                    </span>
+                  <td>{finding.inspector || "—"}</td>
+                  <td>{finding.department || "—"}</td>
+                  <td>{finding.area || "—"}</td>
+                  <td>{finding.teamLead || "—"}</td>
+                  <td className="inspection-finding-cell">{finding.reference || "—"}</td>
+                  <td className="inspection-photo-cell">
+                    {finding.hasPhotoBefore ? <Camera size={16} aria-label="Foto tersedia" /> : "—"}
                   </td>
-                  <td>{finding.hasPhotoAfter ? <Camera size={16} aria-label="Foto tersedia" /> : "—"}</td>
-                  <td>{finding.pic || "—"}</td>
+                  <td className="inspection-photo-cell">
+                    {finding.hasPhotoAfter ? <Camera size={16} aria-label="Foto tersedia" /> : "—"}
+                  </td>
                   <td className="inspection-due-date">
-                    <span>{finding.dueDate || "—"}</span>
+                    <span>{finding.correctiveAction || finding.recommendation || "—"}</span>
+                    {finding.dueDate && <small>{finding.dueDate}</small>}
                     {isOverdue(finding) && <small className="inspection-overdue-badge">Terlambat</small>}
                   </td>
+                  <td>{finding.resolvedMethod || "—"}</td>
+                  <td>
+                    <span className={`inspection-status ${statusClassName(finding)}`}>
+                      {feedbackLabel(finding)}
+                    </span>
+                  </td>
+                  <td className="inspection-due-date">{finding.feedbackDate || "—"}</td>
+                  <td>{finding.pic || "—"}</td>
+                  <td>{finding.hazardType || "—"}</td>
                 </tr>
               ))}
             </tbody>
