@@ -44,16 +44,6 @@ export default function Settings({ user }) {
         <p>Database: Google Sheets</p>
         <p>Storage: Google Drive</p>
       </section>
-
-      <section className="table-card settings-card">
-        <h3>Credits</h3>
-        <p style={{ margin: "4px 0", fontSize: "12px", color: "#35463b" }}>
-          Developed by <strong>Ferdian Akbar Zuhudito</strong> &amp; <strong>Astyo Eso Mohosaso</strong>
-        </p>
-        <p style={{ margin: "4px 0", fontSize: "11px", color: "#627068" }}>
-          HSE Dept. · PT Steel Pipe Industry of Indonesia Tbk. · Plant Karawang
-        </p>
-      </section>
     </>
   );
 }

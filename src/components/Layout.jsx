@@ -33,7 +33,8 @@ export default function Layout({
         <div className="content">{children}</div>
 
         <footer className="footer">
-          HSE V2 <span>·</span> Safety Management System
+          Ferdian Akbar Zuhudito &amp; Astyo Eso Mohosaso
+          <span>·</span> HSE Dept. PT SPINDO Tbk.
           <span className="footer-right">Version 2.0.0</span>
         </footer>
       </main>
