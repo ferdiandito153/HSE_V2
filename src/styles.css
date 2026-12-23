@@ -3541,6 +3541,67 @@ td { color: #626f66; }
   background: #fff;
   border: 1px solid var(--line);
 }
+/* ── Fullscreen mode ───────────────────────────────────────────── */
+.inspection-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+.inspection-fullscreen .inspection-register-heading {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+  border-bottom: 2px solid var(--green);
+  background: #f8fbf8;
+}
+.inspection-fullscreen .inspection-filters {
+  flex: 0 0 auto;
+  padding: 8px 18px 10px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.inspection-fullscreen .inspection-data-notice {
+  flex: 0 0 auto;
+  margin: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+}
+.inspection-fullscreen .inspection-table-fullbleed-wrap {
+  flex: 1 1 auto;
+  overflow: auto;
+  margin: 0;
+  width: 100%;
+  border-top: none;
+}
+/* heading row inside fullscreen */
+.inspection-register-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.inspection-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.inspection-fullscreen .inspection-fullscreen-btn {
+  background: #39765d;
+  color: #fff;
+  border-color: #2f6b4f;
+}
+.inspection-fullscreen .inspection-fullscreen-btn:hover {
+  background: #2f6b4f;
+}
 .inspection-table-fullbleed-wrap {
   overflow-x: auto;
   border-top: 1px solid var(--line);

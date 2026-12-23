@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
   Camera,
   ClipboardCheck,
   ExternalLink,
+  Maximize2,
+  Minimize2,
   Pencil,
   Plus,
   RefreshCw,
@@ -706,6 +708,8 @@ export default function SafetyInspection({ token, notify, user }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingFinding, setEditingFinding] = useState(null);
   const [selectedFinding, setSelectedFinding] = useState(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const tableRef = useRef(null);
   const query = search.trim().toLowerCase();
 
   const loadFindings = useCallback(async () => {
@@ -788,6 +792,14 @@ export default function SafetyInspection({ token, notify, user }) {
     setFormOpen(true);
   }
 
+  // Escape key exits fullscreen
+  useEffect(() => {
+    if (!isFullscreen) return;
+    function onKey(e) { if (e.key === "Escape") setIsFullscreen(false); }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isFullscreen]);
+
   return (
     <>
       <div className="page-heading">
@@ -847,13 +859,29 @@ export default function SafetyInspection({ token, notify, user }) {
         ))}
       </section>
 
-      <section className="inspection-register inspection-register-fullbleed">
+      <section
+        ref={tableRef}
+        className={`inspection-register inspection-register-fullbleed${isFullscreen ? " inspection-fullscreen" : ""}`}
+      >
         <div className="inspection-register-heading">
           <div>
             <b>Buku Besar Temuan Inspeksi Safety — HSE Dept. PT Steel Pipe Industry of Indonesia Tbk.</b>
             <p className="muted">Klik baris untuk melihat detail dan bukti foto. Gunakan dropdown di header kolom untuk filter.</p>
           </div>
-          <span className="inspection-record-count">{filteredFindings.length} temuan</span>
+          <div className="inspection-register-heading-actions">
+            <span className="inspection-record-count">{filteredFindings.length} temuan</span>
+            <button
+              type="button"
+              className="secondary-btn inspection-fullscreen-btn"
+              onClick={() => setIsFullscreen((v) => !v)}
+              aria-label={isFullscreen ? "Keluar dari tampilan penuh" : "Tampilkan tabel penuh layar"}
+              title={isFullscreen ? "Keluar (Esc)" : "Tampilan penuh"}
+            >
+              {isFullscreen
+                ? <><Minimize2 size={14} /> Keluar</>
+                : <><Maximize2 size={14} /> Tampilan Penuh</>}
+            </button>
+          </div>
         </div>
 
         <div className="inspection-filters">
