@@ -110,7 +110,7 @@ function getPermitDraft(jsa, user) {
 }
 
 function formatDate(value) {
-  if (!value) return "â€”";
+  if (!value) return "—";
   const [year, month, day] = String(value).slice(0, 10).split("-");
   return `${day}/${month}/${year}`;
 }
@@ -121,7 +121,7 @@ function statusLabel(status) {
     SUBMITTED: "Menunggu tinjauan HSE",
     NEEDS_REVISION: "Perlu revisi",
     PERMIT_ISSUED: "PTW diterbitkan",
-  }[status] || status || "â€”";
+  }[status] || status || "—";
 }
 
 function statusClass(status) {
@@ -232,7 +232,7 @@ function PrintJsa({ record }) {
           {(jsa.steps || []).map((step, index) => (
             <tr key={index}><td>{index + 1}</td><td>{step.stage}</td><td>{step.hazard}</td><td>{step.control}</td><td>{step.responsible}</td></tr>
           ))}
-          {!(jsa.steps || []).length && <tr><td colSpan="5">â€”</td></tr>}
+          {!(jsa.steps || []).length && <tr><td colSpan="5">—</td></tr>}
         </tbody>
       </table>
       <div className="jsa-doc-note">
@@ -297,7 +297,7 @@ function PrintSika({ record }) {
 
         <section className="sika-ref-job-grid">
           <div className="sika-ref-work">
-            <div className="sika-ref-work-head"><b>Deskripsi Pekerjaan</b><b>Beri Checklist (âˆš)</b></div>
+            <div className="sika-ref-work-head"><b>Deskripsi Pekerjaan</b><b>Beri Checklist (√)</b></div>
             {WORK_TYPES.filter((type) => type !== "Lain-lain").map((type) => (
               <div className="sika-ref-work-row" key={type}>
                 <span>{type === "Kerja panas" ? "Kerja Panas/ hot work" :
@@ -306,7 +306,7 @@ function PrintSika({ record }) {
                   type === "Ruang terbatas" ? "Ruang terbatas/ Confined space" :
                   type === "Instalasi listrik atau mesin" ? "Instalasi listrik atau Mesin" :
                   "Di ketinggian"}</span>
-                <b>{has(permit.workTypes, type) ? "âˆš" : ""}</b>
+                <b>{has(permit.workTypes, type) ? "√" : ""}</b>
               </div>
             ))}
             <div className="sika-ref-work-other">
@@ -334,7 +334,7 @@ function PrintSika({ record }) {
             {hazardColumns.map((column, index) => (
               <div className="sika-ref-check-column" key={index}>
                 {column.map((hazard) => (
-                  <div key={hazard}><b>{has(permit.hazards, hazard) ? "â– " : "â–¡"}</b><span>{hazard}</span></div>
+                  <div key={hazard}><b>{has(permit.hazards, hazard) ? "■" : "□"}</b><span>{hazard}</span></div>
                 ))}
                 {index === 3 && (
                   <div className="sika-ref-other-hazard"><b>Bahaya lain :</b><span>{permit.otherHazard || ""}</span></div>
@@ -351,7 +351,7 @@ function PrintSika({ record }) {
               <div className="sika-ref-check-column" key={index}>
                 {column.map((item) => (
                   <div key={item}>
-                    <b>{has(permit.requirements, item) ? "â– " : "â–¡"}</b>
+                    <b>{has(permit.requirements, item) ? "■" : "□"}</b>
                     <span>{item}{item === "Persyaratan lainnya" && permit.otherRequirement ? `: ${permit.otherRequirement}` : ""}</span>
                   </div>
                 ))}
@@ -458,11 +458,11 @@ function PrintSika({ record }) {
         </section>
 
         <section className="sika-ref-completion">
-          <h3>Penyelesaian Ijin Kerja</h3>
-          <p>Saya menyatakan pekerjaan yang tercantum pada ijin kerja bahwa :</p>
+          <h3>Penyelesaian Izin Kerja</h3>
+          <p>Saya menyatakan pekerjaan yang tercantum pada izin kerja bahwa :</p>
           <div className="sika-ref-completion-options">
-            <span>{completion.outcome === "COMPLETED" ? "â˜‘" : "â–¡"} Pekerjaan yang disebutkan diatas sepenuhnya telah selesai</span>
-            <span>{completion.outcome === "CONTINUED" ? "â˜‘" : "â–¡"} Pekerjaan belum selesai dan akan dilanjutkan dengan ijin kerja baru</span>
+            <span>{completion.outcome === "COMPLETED" ? "☑" : "□"} Pekerjaan yang disebutkan di atas sepenuhnya telah selesai</span>
+            <span>{completion.outcome === "CONTINUED" ? "☑" : "□"} Pekerjaan belum selesai dan akan dilanjutkan dengan izin kerja baru</span>
           </div>
           <div className="sika-ref-completion-date">
             <span>Tanggal&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {formatDate(completion.date)}</span>
@@ -734,8 +734,8 @@ export default function JobSafety({ user, token, notify }) {
                     <div className="jsa-record-icon"><FileCheck2 size={19} /></div>
                     <div className="jsa-record-info">
                       <b>{record.jsa?.jobName || "Pekerjaan tanpa nama"}</b>
-                      <span>{record.jsa_no} Â· {record.jsa?.company || "Vendor belum diisi"}</span>
-                      <small>{record.jsa?.location || "Lokasi belum diisi"} Â· {formatDate(record.jsa?.jobDate)}</small>
+                      <span>{record.jsa_no} · {record.jsa?.company || "Vendor belum diisi"}</span>
+                      <small>{record.jsa?.location || "Lokasi belum diisi"} · {formatDate(record.jsa?.jobDate)}</small>
                     </div>
                     <span className={`jsa-status ${statusClass(record.status)}`}>{statusLabel(record.status)}</span>
                     <button className="secondary-btn" type="button" onClick={() => { setSelectedId(record.jsa_id); setPermitForm(null); setMode("detail"); }}>
@@ -871,7 +871,7 @@ export default function JobSafety({ user, token, notify }) {
 
           {selectedRecord.permit && (
             <section className="jsa-permit-panel">
-              <div className="jsa-section-title"><span><FileCheck2 size={18} /></span><div><h2>Permit to Work</h2><p>{selectedRecord.permit.permitNo} Â· diterbitkan {formatDate(selectedRecord.permit.issueDate)} Â· {selectedRecord.permit.status === "CLOSED" ? "Selesai" : "Izin aktif"}</p></div></div>
+              <div className="jsa-section-title"><span><FileCheck2 size={18} /></span><div><h2>Permit to Work</h2><p>{selectedRecord.permit.permitNo} · diterbitkan {formatDate(selectedRecord.permit.issueDate)} · {selectedRecord.permit.status === "CLOSED" ? "Selesai" : "Izin aktif"}</p></div></div>
               {selectedRecord.permit.status === "OPEN" && isHse && (
                 <form className="jsa-close-form" onSubmit={closePermit}>
                   <h3>Penyelesaian izin kerja</h3>
