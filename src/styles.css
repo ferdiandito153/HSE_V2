@@ -4315,6 +4315,18 @@ td { color: #626f66; }
   color: #39765d;
   background: #eaf3ed;
 }
+/* Nomor urut lokasi menggantikan ikon pin */
+.apar-location-seq {
+  font: 700 13px Manrope, sans-serif;
+  font-style: normal;
+  color: #2f6b4f;
+  background: #eaf3ed;
+  letter-spacing: -.3px;
+}
+.apar-location-card.selected .apar-location-seq {
+  color: #fff;
+  background: #39765d;
+}
 
 .apar-location-copy {
   display: grid;
