@@ -7534,3 +7534,133 @@ td { color: #626f66; }
   border-radius: 4px;
   font-size: 11px;
 }
+
+/* ===== RIKSA UJI CALENDAR COLORS ===== */
+.riksa-legend-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.riksa-legend-item {
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.riksa-legend-planned  { color: #1a56db; }
+.riksa-legend-actual   { color: #b45309; }
+.riksa-legend-missed   { color: #c0392b; }
+.riksa-legend-empty    { color: #9ca3af; }
+
+/* Cell base */
+.riksa-cell {
+  min-width: 22px;
+  text-align: center;
+  padding: 4px 3px;
+  font-size: 10px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Rencana - biru */
+.riksa-cell-planned {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.riksa-cell-planned .riksa-day-btn {
+  color: #1e40af;
+  font-weight: 700;
+}
+
+/* Aktual - kuning/amber */
+.riksa-cell-actual {
+  background: #fef3c7;
+  color: #92400e;
+}
+.riksa-cell-actual-filled {
+  background: #fde68a;
+  color: #78350f;
+  font-weight: 700;
+}
+
+/* Tidak terlaksana - merah */
+.riksa-cell-missed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.riksa-cell-missed .riksa-day-btn {
+  color: #991b1b;
+  font-weight: 700;
+}
+
+/* Kosong */
+.riksa-cell-empty {
+  background: transparent;
+  color: #9ca3af;
+}
+
+.riksa-day-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  width: 100%;
+}
+.riksa-day-btn:hover {
+  background: rgba(0,0,0,0.08);
+}
+
+/* Kolom tambah rencana */
+.riksa-add-plan-cell {
+  text-align: center;
+  padding: 4px;
+}
+.riksa-add-plan-btn {
+  background: var(--green-soft);
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: 6px;
+  padding: 4px 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.riksa-add-plan-btn:hover {
+  background: var(--green);
+  color: white;
+}
+
+/* Pengujian terakhir col */
+.riksa-lasttest {
+  font-weight: 600;
+  color: var(--green-deep);
+  white-space: nowrap;
+}
+
+/* Table footer */
+.riksa-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  font-size: 10px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.riksa-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
