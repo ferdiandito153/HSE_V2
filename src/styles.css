@@ -4467,6 +4467,19 @@ td { color: #626f66; }
   background: #edf5ef;
   position: relative;
 }
+/* Nomor urut menggantikan ikon di kartu unit */
+.apar-unit-seq {
+  font: 700 13px Manrope, sans-serif;
+  font-style: normal;
+  color: #2f6b4f;
+  background: #edf5ef;
+  letter-spacing: -.3px;
+}
+.apar-unit-card.damaged .apar-unit-seq,
+.apar-unit-card.expired .apar-unit-seq {
+  color: #a64639;
+  background: #ffedea;
+}
 .apar-location-pin {
   position: relative;
 }

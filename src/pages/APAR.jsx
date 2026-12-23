@@ -129,6 +129,37 @@ const conditionFilters = [
   { value: "Belum diperiksa", label: "Belum diperiksa", tone: "attention" },
 ];
 
+// Urutan tampilan lokasi: Office dulu (Eksisting LT-1, LT-2 → Ekspansi LT-1, LT-2),
+// lalu Gudang 1–14. Lokasi yang tidak terdaftar di sini muncul paling akhir (abjad).
+const LOCATION_ORDER = [
+  "Office Eksisting LT-1",
+  "Office Eksisting LT-2",
+  "Office Ekspansi LT-1",
+  "Office Ekspansi LT-2",
+  "Gudang 1 Eksisting",
+  "Gudang 2 Eksisting",
+  "Gudang 3 Eksisting",
+  "Gudang 5 Eksisting",
+  "Gudang 6 Eksisting",
+  "Gudang 7-8-9 Ekspansi",
+  "Gudang 10 Ekspansi",
+  "Gudang 11 Ekspansi",
+  "Gudang 12 Ekspansi",
+  "Gudang 13 Ekspansi",
+  "Gudang 14 Ekspansi",
+];
+
+function sortLocations(locations) {
+  return [...locations].sort((a, b) => {
+    const ia = LOCATION_ORDER.indexOf(a);
+    const ib = LOCATION_ORDER.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
+
 // Mapping nama lokasi (actual_location) → file PDF denah
 const LOCATION_LAYOUT_MAP = {
   "Gudang 14 Ekspansi":        "/denah/PJ-APAR-GD-14-Ekspansi-Edi-S.pdf",
@@ -201,8 +232,7 @@ export default function APAR({ token, notify }) {
     [equipment]
   );
   const locationNames = useMemo(() => (
-    [...new Set(activeEquipment.map((item) => item.actual_location?.trim() || "Lokasi belum diisi"))]
-      .sort((left, right) => left.localeCompare(right))
+    sortLocations([...new Set(activeEquipment.map((item) => item.actual_location?.trim() || "Lokasi belum diisi"))])
   ), [activeEquipment]);
   const schedulesByEquipment = useMemo(() => {
     return schedules.reduce((result, schedule) => {
@@ -248,9 +278,9 @@ export default function APAR({ token, notify }) {
     });
   }, [activeEquipment, conditionFilter, search, statusByEquipment]);
   const visibleLocations = useMemo(() => (
-    [...new Set(filteredEquipment.map((item) => (
+    sortLocations([...new Set(filteredEquipment.map((item) => (
       item.actual_location?.trim() || "Lokasi belum diisi"
-    )))].sort((left, right) => left.localeCompare(right))
+    )))])
   ), [filteredEquipment]);
   const currentLocation = visibleLocations.includes(selectedLocation)
     ? selectedLocation
@@ -681,20 +711,17 @@ export default function APAR({ token, notify }) {
                     </div>
                   </div>
                   <div className="apar-unit-list">
-                    {locationEquipment.map((item) => {
+                    {locationEquipment.map((item, unitIndex) => {
                       const itemSchedules = schedulesByEquipment[String(item.equipment_id)] || [];
                       const currentSchedule = latestSchedule(itemSchedules);
                       const currentInspection = latestInspection(itemSchedules);
                       const conditionStatus = statusByEquipment.get(String(item.equipment_id));
                       const conditionClass = getConditionClass(conditionStatus);
-                      const unitNumber = getUnitNumberLabel(item);
+                      const seqNo = unitIndex + 1;
                       return (
                         <article className={`apar-unit-card ${conditionClass}`} key={item.equipment_id}>
                           <div className="apar-unit-main">
-                            <span className="apar-unit-icon">
-                              <Flame size={17} />
-                              {unitNumber && <i className="apar-count-badge" aria-label={`Nomor APAR ${unitNumber}`}>{unitNumber}</i>}
-                            </span>
+                            <span className="apar-unit-icon apar-unit-seq" aria-label={`Unit ${seqNo}`}>{seqNo}</span>
                             <div>
                               <b>{item.equipment_no || item.equipment_id} · APAR</b>
                               <span>{item.equipment_name || "Jenis belum diisi"} · Volume {item.capacity || "belum diisi"}</span>
