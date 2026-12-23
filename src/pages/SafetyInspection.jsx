@@ -18,6 +18,7 @@ import { SAFETY_INSPECTION_FORM_URL } from "../utils/constants";
 
 const departments = [
   "Warehouse",
+  "Warehouse (Short Tube)",
   "Tubing",
   "GA",
   "Maintenance",
@@ -31,6 +32,9 @@ const departments = [
   "Purchasing",
   "FICO",
   "IT",
+  "Security",
+  "Ekspedisi",
+  "Vendor",
 ];
 
 const inspectors = ["Iman", "Astyo", "Wahyudin"];

@@ -82,8 +82,16 @@ const FORMS = {
       { name: "reporter",        label: "Nama pelapor",                        type: "text",       required: true },
       { name: "date",            label: "Tanggal kejadian",                     type: "date",       required: true, default: "today" },
       { name: "reportTypes",     label: "Jenis laporan",                        type: "checkboxes", required: true, options: HSE_REPORT_TYPES },
-      { name: "location",        label: "Lokasi kejadian",                      type: "text",       required: true },
-      { name: "department",      label: "Department / Bagian",                  type: "text",       required: true },
+      { name: "location",        label: "Lokasi kejadian",                      type: "select",     required: true, options: [
+        "Area Pabrik","Diluar Pabrik",
+        ...Array.from({ length: 10 }, (_, i) => `Gudang ${i + 1}`),
+        "Office Depan","Office Belakang",
+      ]},
+      { name: "department",      label: "Department / Bagian",                  type: "select",     required: true, options: [
+        "Warehouse","Warehouse (Short Tube)","Tubing","GA","Maintenance","Finishing",
+        "Quality","HRGA & HSE","Engineering","PPIC & Delivery","QA & QC",
+        "Sales","Purchasing","FICO","IT","Security","Ekspedisi","Vendor",
+      ]},
       { name: "shift",           label: "Shift",                                type: "text",       placeholder: "Contoh: Pagi / 06:00–14:00" },
       { name: "description",     label: "Deskripsi kejadian / kronologi",       type: "textarea",   required: true },
       { name: "victimName",      label: "Korban / obyek terdampak",             type: "text" },
@@ -99,7 +107,11 @@ const FORMS = {
     fields: [
       { name: "inspector",        label: "Nama inspektor",              type: "text",     required: true },
       { name: "date",             label: "Tanggal inspeksi",            type: "date",     required: true, default: "today" },
-      { name: "department",       label: "Unit / Department",           type: "text",     required: true },
+      { name: "department",       label: "Unit / Department",           type: "select",   required: true, options: [
+        "Warehouse","Warehouse (Short Tube)","Tubing","GA","Maintenance","Finishing",
+        "Quality","HRGA & HSE","Engineering","PPIC & Delivery","QA & QC",
+        "Sales","Purchasing","FICO","IT","Security","Ekspedisi","Vendor",
+      ]},
       { name: "area",             label: "Area kerja",                  type: "text",     required: true },
       { name: "finding",          label: "Deskripsi temuan / masalah",  type: "textarea", required: true },
       { name: "hazardType",       label: "Jenis potensi bahaya",        type: "select",   options: HAZARD_TYPES },
@@ -480,6 +492,9 @@ export default function ExternalForm() {
 
         <p className="ext-footer-note">
           PT Steel Pipe Industry of Indonesia Tbk. · HSE Dept. Plant Karawang
+        </p>
+        <p className="ext-footer-credit">
+          Developed by <b>Ferdian Akbar Zuhudito</b> &amp; <b>Astyo Eso Mohosaso</b>
         </p>
       </div>
     </div>

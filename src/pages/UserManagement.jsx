@@ -15,6 +15,7 @@ export default function UserManagement({ token, notify }) {
     full_name: "",
     password: "",
     role: "HSE",
+    department_id: "",
   };
 
   const [form, setForm] = useState(emptyForm);
@@ -156,8 +157,21 @@ export default function UserManagement({ token, notify }) {
                 }
               >
                 <option value="HSE">HSE</option>
+                <option value="OHS">OHS</option>
+                <option value="Asst. Dept Head HSE">Asst. Dept Head HSE</option>
                 <option value="ADMIN">ADMIN</option>
               </select>
+            </label>
+
+            <label>
+              Department ID
+              <input
+                value={form.department_id}
+                placeholder="Contoh: KA 261"
+                onChange={(e) =>
+                  setForm({ ...form, department_id: e.target.value })
+                }
+              />
             </label>
           </div>
 

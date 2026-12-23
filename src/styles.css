@@ -8473,3 +8473,5 @@ td { color: #626f66; }
   transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(39,174,96,.5);
 }
+
+.ext-footer-credit { margin: 6px auto 0; max-width: 480px; color: rgba(255,255,255,.25); font-size: 9px; text-align: center; } .ext-footer-credit b { color: rgba(255,255,255,.4); }
