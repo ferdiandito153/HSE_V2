@@ -3528,12 +3528,34 @@ td { color: #626f66; }
   line-height: 1.5;
 }
 
+/* ── Full-bleed inspection register ───────────────────────────── */
+.inspection-register-fullbleed {
+  /* break out of .content max-width so table fills viewport */
+  margin-left: calc(-1 * (100vw - 100%) / 2);
+  margin-right: calc(-1 * (100vw - 100%) / 2);
+  padding-left: calc((100vw - 100%) / 2);
+  padding-right: calc((100vw - 100%) / 2);
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.inspection-table-fullbleed-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+  /* take up full width inside the section */
+  margin-left: calc(-1 * (100vw - 100%) / 2);
+  margin-right: calc(-1 * (100vw - 100%) / 2);
+  width: 100vw;
+}
 .inspection-table-wrap {
   border-top: 1px solid var(--line);
 }
 
 .inspection-table {
   min-width: 2200px;
+  width: 100%;
   table-layout: fixed;
 }
 
@@ -3545,7 +3567,38 @@ td { color: #626f66; }
   background: var(--green);
   font-size: 9px;
   text-transform: none;
+  vertical-align: top;
+  padding: 8px 7px 6px;
 }
+/* dropdown filter inside <th> */
+.th-filter {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  padding: 3px 4px;
+  color: #fff;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 4px;
+  font-size: 8px;
+  cursor: pointer;
+  outline: none;
+}
+.th-filter option {
+  color: #1a2e22;
+  background: #fff;
+}
+.th-filter:focus {
+  background: rgba(255,255,255,.28);
+  border-color: rgba(255,255,255,.65);
+}
+.th-no { width: 36px; text-align: center; }
+.inspection-no-cell   { text-align: center; font-weight: 700; color: #35463b; font-size: 10px; }
+.inspection-date-cell { white-space: nowrap; font-size: 9px; }
+.inspection-ref-cell  { white-space: pre-line; font-size: 8px; line-height: 1.5; color: #546458; }
+.inspection-action-cell { font-size: 9px; }
+.inspection-due-small { display: block; margin-top: 3px; color: var(--muted); font-size: 8px; }
+.inspection-row-seed td { color: #3d5247; }
 
 .inspection-table th,
 .inspection-table td {

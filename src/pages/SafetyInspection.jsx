@@ -572,11 +572,133 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
   );
 }
 
+// ─── Data contoh (seed) ───────────────────────────────────────────────────────
+const SEED_FINDINGS = [
+  {
+    inspection_id: "SEED-001", inspection_no: "1",
+    date: "2026-08-26", inspector: "Iman", department: "Warehouse",
+    area: "Gudang 12", teamLead: "Ollyvianti",
+    reference: "- Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja\n- Dasar utama: UU No. 1 Tahun 1970 tentang Keselamatan Kerja",
+    finding: "Pipa berserakan di andang penempatan pipa.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-08-28",
+    pic: "Indrawan J", dueDate: "2026-08-28", status: "CLOSED",
+    hazardType: "Terpeleset", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-002", inspection_no: "2",
+    date: "2026-08-28", inspector: "Astyo", department: "Tubing",
+    area: "Mill-504", teamLead: "Harto Budi",
+    reference: "- Permenaker No. 12 Tahun 2015 tentang Keselamatan dan Kesehatan Kerja Listrik di Tempat Kerja",
+    finding: "Panel Box Listrik digunakan untuk menyimpan barang/benda.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-08-28",
+    pic: "Dwi Budi", dueDate: "2026-08-28", status: "CLOSED",
+    hazardType: "Kebakaran & Konsleting", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-003", inspection_no: "3",
+    date: "2026-08-28", inspector: "Astyo", department: "Tubing",
+    area: "Mill-504", teamLead: "Harto Budi",
+    reference: "- Permenakertrans No. PER.08/MEN/VII/2010 tentang Alat Pelindung Diri\n- Permenakertrans No. PER.02/MEN/1982 tentang Kualifikasi Juru Las di Tempat Kerja",
+    finding: "Penggunaan APD pengelasan yang tidak sesuai dengan standar.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-08-31",
+    pic: "Dwi Budi", dueDate: "2026-08-31", status: "CLOSED",
+    hazardType: "Pekerjaan Panas", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-004", inspection_no: "4",
+    date: "2026-08-28", inspector: "Astyo", department: "GA",
+    area: "Gudang 2 / Sloc 5B12", teamLead: "Desta",
+    reference: "- Dasar utama: UU No. 1 Tahun 1970 tentang Keselamatan Kerja\n- Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja\n- Permenaker No. PER.01/MEN/1980 tentang K3 pada Konstruksi Bangunan",
+    finding: "Penutup Saluran Area Produksi hilang.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-09-02",
+    pic: "Zia Ulhaq Al-Muqtafi", dueDate: "2026-09-02", status: "CLOSED",
+    hazardType: "Terperosok", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-005", inspection_no: "5",
+    date: "2026-08-28", inspector: "Astyo", department: "Maintenance",
+    area: "Slitter 501", teamLead: "Didik Yanuari",
+    reference: "- Permenaker Nomor 38 Tahun 2016 tentang Keselamatan dan Kesehatan Kerja Pesawat Tenaga dan Produksi",
+    finding: "Bagian mesin berputar Slitter 501 yang tidak tertutupi.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Segera diperbaiki",
+    feedbackNote: "Open", feedbackDate: "",
+    pic: "Asep Mulyana", dueDate: "", status: "OPEN",
+    hazardType: "Terjepit", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-006", inspection_no: "6",
+    date: "2026-08-28", inspector: "Astyo", department: "Warehouse",
+    area: "Gudang 2 / Sloc 5B04", teamLead: "Ollyvianti",
+    reference: "- Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja\n- Dasar utama: UU No. 1 Tahun 1970 tentang Keselamatan Kerja",
+    finding: "Penyusunan Box Pipa yang tidak aman, potensi bergeser dan roboh.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-08-31",
+    pic: "Indrawan J", dueDate: "2026-08-31", status: "CLOSED",
+    hazardType: "Tertimpa", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-007", inspection_no: "7",
+    date: "2026-08-28", inspector: "Wahyudin", department: "Maintenance",
+    area: "Gudang 2 / Sloc 5B03", teamLead: "Didik Yanuari",
+    reference: "- Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja\n- Dasar utama: UU No. 1 Tahun 1970 tentang Keselamatan Kerja",
+    finding: "Pekerjaan Proyek Pembuatan Rak Penempatan Pipa Tidak Terisolasi.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-08-28",
+    pic: "Asep Mulyana", dueDate: "2026-08-28", status: "CLOSED",
+    hazardType: "Pekerjaan Panas", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+  {
+    inspection_id: "SEED-008", inspection_no: "8",
+    date: "2026-08-28", inspector: "Wahyudin", department: "Warehouse",
+    area: "Slitter 502", teamLead: "Indrawan",
+    reference: "- Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja\n- Dasar utama: UU No. 1 Tahun 1970 tentang Keselamatan Kerja",
+    finding: "Penahan coil pada penempatan coil tidak terpasang dengan baik.",
+    recommendation: "", correctiveAction: "Memperbaiki, Mengganti",
+    resolvedMethod: "Memperbaiki, Mengganti",
+    feedbackNote: "Telah diperbaiki", feedbackDate: "2026-09-15",
+    pic: "Indrawan J", dueDate: "2026-09-15", status: "CLOSED",
+    hazardType: "Tertimpa", category: "", risk: "",
+    hasPhotoBefore: false, hasPhotoAfter: false,
+    reported_by: "", created_at: "", updated_at: "",
+  },
+];
+
 export default function SafetyInspection({ token, notify, user }) {
-  const [month, setMonth] = useState(currentMonth);
+  const [month, setMonth] = useState("");
   const [department, setDepartment] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [search, setSearch] = useState("");
+  // per-column dropdown filters (populated from actual data)
+  const [filterInspector, setFilterInspector] = useState("ALL");
+  const [filterArea, setFilterArea] = useState("ALL");
+  const [filterTeamLead, setFilterTeamLead] = useState("ALL");
+  const [filterHazard, setFilterHazard] = useState("ALL");
+  const [filterResolved, setFilterResolved] = useState("ALL");
   const [findings, setFindings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataLoaded, setDataLoaded] = useState(false);
@@ -593,11 +715,15 @@ export default function SafetyInspection({ token, notify, user }) {
       if (!Array.isArray(result)) {
         throw new Error("Format data Safety Inspection dari backend tidak valid.");
       }
-      setFindings(result);
+      // Merge backend data with seed; seed rows only shown when no backend rows overlap
+      const backendIds = new Set(result.map((r) => r.inspection_id));
+      const seedRows = SEED_FINDINGS.filter((s) => !backendIds.has(s.inspection_id));
+      setFindings([...result, ...seedRows]);
       setDataLoaded(true);
       setApiError("");
     } catch (error) {
-      setFindings([]);
+      // Backend failed — show seed data so table is never empty
+      setFindings(SEED_FINDINGS);
       setApiError(error.message);
       setDataLoaded(false);
     } finally {
@@ -610,12 +736,24 @@ export default function SafetyInspection({ token, notify, user }) {
     setDepartment("ALL");
     setStatus("ALL");
     setSearch("");
+    setFilterInspector("ALL");
+    setFilterArea("ALL");
+    setFilterTeamLead("ALL");
+    setFilterHazard("ALL");
+    setFilterResolved("ALL");
     await loadFindings();
   }, [loadFindings]);
 
   useEffect(() => {
     loadFindings();
   }, [loadFindings]);
+
+  // Build unique option lists from loaded data
+  const optionInspectors = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.inspector).filter(Boolean))], [findings]);
+  const optionAreas     = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.area).filter(Boolean))], [findings]);
+  const optionTeamLeads = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.teamLead).filter(Boolean))], [findings]);
+  const optionHazards   = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.hazardType).filter(Boolean))], [findings]);
+  const optionResolved  = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.resolvedMethod || f.feedbackNote).filter(Boolean))], [findings]);
 
   const filteredFindings = useMemo(() => findings.filter((finding) => {
     const matchesMonth = !month || String(finding.date || "").startsWith(month);
@@ -626,8 +764,14 @@ export default function SafetyInspection({ token, notify, user }) {
       finding.status === status;
     const matchesSearch = !query ||
       Object.values(finding).some((value) => String(value ?? "").toLowerCase().includes(query));
-    return matchesMonth && matchesDepartment && matchesStatus && matchesSearch;
-  }), [findings, month, department, status, query]);
+    const matchesInspector = filterInspector === "ALL" || finding.inspector === filterInspector;
+    const matchesArea      = filterArea === "ALL" || finding.area === filterArea;
+    const matchesTeamLead  = filterTeamLead === "ALL" || finding.teamLead === filterTeamLead;
+    const matchesHazard    = filterHazard === "ALL" || finding.hazardType === filterHazard;
+    const matchesResolved  = filterResolved === "ALL" || (finding.resolvedMethod || finding.feedbackNote) === filterResolved;
+    return matchesMonth && matchesDepartment && matchesStatus && matchesSearch &&
+      matchesInspector && matchesArea && matchesTeamLead && matchesHazard && matchesResolved;
+  }), [findings, month, department, status, query, filterInspector, filterArea, filterTeamLead, filterHazard, filterResolved]);
 
   const overdueCount = filteredFindings.filter(isOverdue).length;
   const closedCount = filteredFindings.filter((finding) => finding.status === "CLOSED").length;
@@ -703,11 +847,11 @@ export default function SafetyInspection({ token, notify, user }) {
         ))}
       </section>
 
-      <section className="table-card inspection-register">
+      <section className="inspection-register inspection-register-fullbleed">
         <div className="inspection-register-heading">
           <div>
-            <b>Buku Besar Temuan Inspeksi Safety</b>
-            <p className="muted">Pilih baris untuk melihat detail dan bukti foto.</p>
+            <b>Buku Besar Temuan Inspeksi Safety — HSE Dept. PT Steel Pipe Industry of Indonesia Tbk.</b>
+            <p className="muted">Klik baris untuk melihat detail dan bukti foto. Gunakan dropdown di header kolom untuk filter.</p>
           </div>
           <span className="inspection-record-count">{filteredFindings.length} temuan</span>
         </div>
@@ -730,58 +874,85 @@ export default function SafetyInspection({ token, notify, user }) {
               onChange={(event) => setMonth(event.target.value)}
             />
           </label>
-          <select
-            className="inspection-filter-select"
-            aria-label="Filter department"
-            value={department}
-            onChange={(event) => setDepartment(event.target.value)}
-          >
-            <option value="ALL">Semua Department</option>
-            {departments.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-          <select
-            className="inspection-filter-select"
-            aria-label="Filter status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="ALL">Semua Status</option>
-            <option value="ACTIVE">Belum Selesai</option>
-            <option value="OVERDUE">Terlambat</option>
-            {inspectionStatuses.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
         </div>
 
-        {dataLoaded && findings.length === 0 && (
+        {dataLoaded && findings.filter((f) => !f.inspection_id.startsWith("SEED-")).length === 0 && (
           <div className="inspection-data-notice" role="status">
             <ClipboardCheck size={18} />
             <div>
-              <b>Belum ada data inspeksi</b>
-              <span>Gunakan tombol “Tambah Temuan” untuk mencatat inspeksi baru.</span>
+              <b>Menampilkan data contoh</b>
+              <span>Backend terhubung tetapi belum ada data nyata. Data contoh dari buku besar Agustus 2026 ditampilkan sebagai referensi.</span>
             </div>
           </div>
         )}
 
-        <div className="table-wrap inspection-table-wrap">
+        <div className="inspection-table-fullbleed-wrap">
           <table className="inspection-table">
             <thead>
               <tr>
-                <th>No</th>
-                <th>Tanggal Temuan</th>
+                <th className="th-no">No</th>
+                <th>
+                  Tanggal Temuan
+                  <select className="th-filter" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Filter bulan">
+                    <option value="">Semua</option>
+                    {[...new Set(findings.map((f) => f.date?.slice(0,7)).filter(Boolean))].sort().reverse().map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </th>
                 <th>Deskripsi Masalah</th>
-                <th>Inspektor</th>
-                <th>Unit Bertanggung Jawab</th>
-                <th>Area Kerja</th>
-                <th>Tim PJ</th>
+                <th>
+                  Inspektor
+                  <select className="th-filter" value={filterInspector} onChange={(e) => setFilterInspector(e.target.value)} aria-label="Filter inspektor">
+                    {optionInspectors.map((v) => <option key={v} value={v}>{v === "ALL" ? "Semua" : v}</option>)}
+                  </select>
+                </th>
+                <th>
+                  Unit Bertanggung Jawab
+                  <select className="th-filter" value={department} onChange={(e) => setDepartment(e.target.value)} aria-label="Filter unit">
+                    <option value="ALL">Semua</option>
+                    {departments.map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                </th>
+                <th>
+                  Area Kerja
+                  <select className="th-filter" value={filterArea} onChange={(e) => setFilterArea(e.target.value)} aria-label="Filter area">
+                    {optionAreas.map((v) => <option key={v} value={v}>{v === "ALL" ? "Semua" : v}</option>)}
+                  </select>
+                </th>
+                <th>
+                  Tim Penanggung Jawab
+                  <select className="th-filter" value={filterTeamLead} onChange={(e) => setFilterTeamLead(e.target.value)} aria-label="Filter tim PJ">
+                    {optionTeamLeads.map((v) => <option key={v} value={v}>{v === "ALL" ? "Semua" : v}</option>)}
+                  </select>
+                </th>
                 <th>Referensi</th>
                 <th>Gambar Masalah</th>
                 <th>Foto Lokasi</th>
                 <th>Syarat Perbaikan &amp; Due Date</th>
-                <th>Cara Penyelesaian</th>
-                <th>Umpan Balik</th>
+                <th>
+                  Cara Penyelesaian
+                  <select className="th-filter" value={filterResolved} onChange={(e) => setFilterResolved(e.target.value)} aria-label="Filter cara penyelesaian">
+                    {optionResolved.map((v) => <option key={v} value={v}>{v === "ALL" ? "Semua" : v}</option>)}
+                  </select>
+                </th>
+                <th>
+                  Umpan Balik
+                  <select className="th-filter" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter status">
+                    <option value="ALL">Semua</option>
+                    <option value="ACTIVE">Belum Selesai</option>
+                    <option value="OVERDUE">Terlambat</option>
+                    {inspectionStatuses.map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                </th>
                 <th>Waktu Umpan Balik</th>
-                <th>Orang Bertanggung Jawab</th>
-                <th>Jenis Potensi Bahaya</th>
+                <th>Orang Bertanggung Jawab Untuk Perbaikan</th>
+                <th>
+                  Jenis Potensi Bahaya
+                  <select className="th-filter" value={filterHazard} onChange={(e) => setFilterHazard(e.target.value)} aria-label="Filter jenis bahaya">
+                    {optionHazards.map((v) => <option key={v} value={v}>{v === "ALL" ? "Semua" : v}</option>)}
+                  </select>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -793,9 +964,9 @@ export default function SafetyInspection({ token, notify, user }) {
                     {findings.length ? "Tidak ada temuan yang cocok dengan filter." : "Belum ada temuan yang bisa ditampilkan."}
                   </td>
                 </tr>
-              ) : filteredFindings.map((finding) => (
+              ) : filteredFindings.map((finding, idx) => (
                 <tr
-                  className="inspection-table-row"
+                  className={`inspection-table-row${finding.inspection_id.startsWith("SEED-") ? " inspection-row-seed" : ""}`}
                   key={finding.inspection_id}
                   tabIndex={0}
                   onClick={() => setSelectedFinding(finding)}
@@ -806,23 +977,23 @@ export default function SafetyInspection({ token, notify, user }) {
                     }
                   }}
                 >
-                  <td>{finding.inspection_no || "—"}</td>
-                  <td className="inspection-due-date">{finding.date || "—"}</td>
+                  <td className="inspection-no-cell">{idx + 1}</td>
+                  <td className="inspection-date-cell">{finding.date ? finding.date.split("-").reverse().join("/") : "—"}</td>
                   <td className="inspection-finding-cell">{finding.finding || "—"}</td>
                   <td>{finding.inspector || "—"}</td>
                   <td>{finding.department || "—"}</td>
                   <td>{finding.area || "—"}</td>
                   <td>{finding.teamLead || "—"}</td>
-                  <td className="inspection-finding-cell">{finding.reference || "—"}</td>
+                  <td className="inspection-ref-cell">{finding.reference || "—"}</td>
                   <td className="inspection-photo-cell">
                     {finding.hasPhotoBefore ? <Camera size={16} aria-label="Foto tersedia" /> : "—"}
                   </td>
                   <td className="inspection-photo-cell">
                     {finding.hasPhotoAfter ? <Camera size={16} aria-label="Foto tersedia" /> : "—"}
                   </td>
-                  <td className="inspection-due-date">
-                    <span>{finding.correctiveAction || finding.recommendation || "—"}</span>
-                    {finding.dueDate && <small>{finding.dueDate}</small>}
+                  <td className="inspection-action-cell">
+                    <div>{finding.correctiveAction || finding.recommendation || "—"}</div>
+                    {finding.dueDate && <small className="inspection-due-small">{finding.dueDate.split("-").reverse().join("/")}</small>}
                     {isOverdue(finding) && <small className="inspection-overdue-badge">Terlambat</small>}
                   </td>
                   <td>{finding.resolvedMethod || "—"}</td>
@@ -831,7 +1002,7 @@ export default function SafetyInspection({ token, notify, user }) {
                       {feedbackLabel(finding)}
                     </span>
                   </td>
-                  <td className="inspection-due-date">{finding.feedbackDate || "—"}</td>
+                  <td className="inspection-date-cell">{finding.feedbackDate ? finding.feedbackDate.split("-").reverse().join("/") : "—"}</td>
                   <td>{finding.pic || "—"}</td>
                   <td>{finding.hazardType || "—"}</td>
                 </tr>
