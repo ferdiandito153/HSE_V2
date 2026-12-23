@@ -19,6 +19,8 @@ const reportTypes = [
   { key: "incident", label: "Insiden", translation: "Incident" },
   { key: "lalu lintas", label: "Lalu lintas", translation: "Traffic" },
   { key: "nearMiss", label: "Near miss", translation: "Near miss" },
+  { key: "unsafeCondition", label: "Kondisi tidak aman", translation: "Unsafe condition" },
+  { key: "unsafeAction", label: "Tindakan tidak aman", translation: "Unsafe action" },
 ];
 
 const reportFields = [

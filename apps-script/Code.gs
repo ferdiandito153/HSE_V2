@@ -13,6 +13,20 @@ function doPost(e) {
       return out_({ success: true, data: Auth.login(payload) });
     }
 
+    // External public submissions — no auth required
+    if (action === "external.hse.report") {
+      return out_({ success: true, data: ExternalAPI.submitHseReport(payload) });
+    }
+    if (action === "external.safety.inspection") {
+      return out_({ success: true, data: ExternalAPI.submitSafetyInspection(payload) });
+    }
+    if (action === "external.apar.report") {
+      return out_({ success: true, data: ExternalAPI.submitAparReport(payload) });
+    }
+    if (action === "external.jsa") {
+      return out_({ success: true, data: ExternalAPI.submitJsa(payload) });
+    }
+
     if (action === "auth.logout") {
       var logoutUser = Auth.require(token);
       return out_({ success: true, data: Auth.logout(token, logoutUser) });

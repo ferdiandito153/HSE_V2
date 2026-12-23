@@ -179,7 +179,7 @@ function hseReportNormalize_(input) {
     throw err_("VALIDATION", "report must be an object");
   }
 
-  var allowedTypes = ["occupationalAccident", "incident", "lalu lintas", "nearMiss"];
+  var allowedTypes = ["occupationalAccident", "incident", "lalu lintas", "nearMiss", "unsafeCondition", "unsafeAction"];
   var reportTypes = input.reportTypes === undefined ? [] : input.reportTypes;
   if (!Array.isArray(reportTypes) || reportTypes.some(function (type) {
     return allowedTypes.indexOf(type) < 0;

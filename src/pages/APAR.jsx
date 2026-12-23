@@ -611,12 +611,11 @@ export default function APAR({ token, notify }) {
           <div className="apar-location-list">
             {loading ? (
               <div className="apar-empty-location">Memuat daftar APAR...</div>
-            ) : visibleLocations.length ? visibleLocations.map((location, locIndex) => {
+            ) : visibleLocations.length ? visibleLocations.map((location) => {
               const items = activeEquipment.filter((item) => (
                 (item.actual_location?.trim() || "Lokasi belum diisi") === location
               ));
               const isSelected = currentLocation === location;
-              const locSeq = locIndex + 1;
               return (
                 <button
                   type="button"
@@ -625,7 +624,10 @@ export default function APAR({ token, notify }) {
                   onClick={() => { setSelectedLocation(location); setDetailTab("list"); }}
                   aria-pressed={isSelected}
                 >
-                  <span className="apar-location-pin apar-location-seq" aria-label={`Lokasi ${locSeq}`}>{locSeq}</span>
+                  <span className="apar-location-pin">
+                    <MapPin size={17} />
+                    <i className="apar-count-badge" aria-hidden="true">{items.length}</i>
+                  </span>
                   <span className="apar-location-copy">
                     <span className="apar-location-department">Lokasi</span>
                     <b>{location}</b>
