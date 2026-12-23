@@ -116,50 +116,56 @@ function getScheduleData(record, year, savedSchedules) {
   return { planned: source.planned, actual, actualDates };
 }
 
-// Tentukan status sel kalender
-function cellStatus(monthNumber, planned, actual, year) {
-  const today = new Date();
-  const isPast = year < currentYear ||
-    (year === currentYear && monthNumber < today.getMonth() + 1);
-  const hasActual = Boolean(actual[String(monthNumber)]);
-  const hasPlanned = Boolean(planned[String(monthNumber)]);
-
-  if (hasActual) return "actual";       // kuning
-  if (hasPlanned && isPast) return "missed"; // merah - rencana ada tapi sudah lewat & belum aktual
-  if (hasPlanned) return "planned";     // biru
-  return "empty";
-}
-
+// Tidak dipakai lagi - dihapus
 function MonthCells({ monthNumber, planned, actual, actualDates, year, onOpenActual }) {
   const plannedDay = planned[String(monthNumber)];
   const actualDay = actual[String(monthNumber)];
   const actualDate = actualDates[String(monthNumber)];
-  const status = cellStatus(monthNumber, planned, actual, year);
+
+  const today = new Date();
+  const isPast = year < currentYear ||
+    (year === currentYear && monthNumber < today.getMonth() + 1);
+
+  // Status untuk warna
+  let planCellClass = "riksa-month-plan-cell";
+  let entryClass = "riksa-plan-entry";
+  if (plannedDay) {
+    if (actualDay) {
+      planCellClass += " planned actual-done";
+      entryClass += " entry-actual";      // kuning
+    } else if (isPast) {
+      planCellClass += " planned missed";
+      entryClass += " entry-missed";      // merah
+    } else {
+      planCellClass += " planned";
+      entryClass += " entry-planned";     // biru
+    }
+  }
 
   return (
     <>
       <td
-        className={`riksa-cell riksa-cell-plan riksa-cell-${status}`}
-        title={plannedDay
-          ? `Rencana: ${plannedDay} ${monthNamesFull[monthNumber - 1]} ${year}`
-          : "Tidak ada rencana"}
+        className={planCellClass}
+        aria-label={plannedDay
+          ? `${monthNamesFull[monthNumber - 1]} rencana ${plannedDay}`
+          : `${monthNamesFull[monthNumber - 1]} tidak ada rencana`}
       >
         {plannedDay ? (
           <button
             type="button"
-            className="riksa-day-btn"
+            className={entryClass}
+            title={`Klik untuk input aktual · Rencana: ${plannedDay} ${monthNamesFull[monthNumber - 1]} ${year}`}
             onClick={onOpenActual}
-            disabled={!plannedDay}
           >
             {plannedDay}
           </button>
         ) : ""}
       </td>
       <td
-        className={`riksa-cell riksa-cell-actual ${actualDay ? "riksa-cell-actual-filled" : ""}`}
-        title={actualDay
-          ? `Aktual: ${formatLastTest(actualDate)}`
-          : "Belum ada aktual"}
+        className="riksa-month-actual-cell"
+        aria-label={actualDay
+          ? `${monthNamesFull[monthNumber - 1]} aktual ${formatLastTest(actualDate)}`
+          : `${monthNamesFull[monthNumber - 1]} belum aktual`}
       >
         {actualDay || ""}
       </td>
