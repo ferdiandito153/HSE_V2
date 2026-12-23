@@ -124,28 +124,22 @@ function MonthCells({ monthNumber, planned, actual, actualDates, year, onOpenAct
 
   const today = new Date();
   const isPast = year < currentYear ||
-    (year === currentYear && monthNumber < today.getMonth() + 1);
+    (year === currentYear && monthNumber <= today.getMonth() + 1);
 
-  // Status untuk warna
-  let planCellClass = "riksa-month-plan-cell";
-  let entryClass = "riksa-plan-entry";
-  if (plannedDay) {
-    if (actualDay) {
-      planCellClass += " planned actual-done";
-      entryClass += " entry-actual";      // kuning
-    } else if (isPast) {
-      planCellClass += " planned missed";
-      entryClass += " entry-missed";      // merah
-    } else {
-      planCellClass += " planned";
-      entryClass += " entry-planned";     // biru
-    }
+  // Kolom R: biru kalau ada rencana
+  // Kolom A: kuning kalau ada aktual, merah kalau sudah lewat & kosong, kosong kalau belum waktunya
+
+  let actualCellClass = "riksa-month-actual-cell";
+  if (actualDay) {
+    actualCellClass += " actual-filled";       // kuning
+  } else if (plannedDay && isPast) {
+    actualCellClass += " actual-missed";       // merah
   }
 
   return (
     <>
       <td
-        className={planCellClass}
+        className={`riksa-month-plan-cell${plannedDay ? " planned" : ""}`}
         aria-label={plannedDay
           ? `${monthNamesFull[monthNumber - 1]} rencana ${plannedDay}`
           : `${monthNamesFull[monthNumber - 1]} tidak ada rencana`}
@@ -153,7 +147,7 @@ function MonthCells({ monthNumber, planned, actual, actualDates, year, onOpenAct
         {plannedDay ? (
           <button
             type="button"
-            className={entryClass}
+            className="riksa-plan-entry"
             title={`Klik untuk input aktual · Rencana: ${plannedDay} ${monthNamesFull[monthNumber - 1]} ${year}`}
             onClick={onOpenActual}
           >
@@ -162,7 +156,7 @@ function MonthCells({ monthNumber, planned, actual, actualDates, year, onOpenAct
         ) : ""}
       </td>
       <td
-        className="riksa-month-actual-cell"
+        className={actualCellClass}
         aria-label={actualDay
           ? `${monthNamesFull[monthNumber - 1]} aktual ${formatLastTest(actualDate)}`
           : `${monthNamesFull[monthNumber - 1]} belum aktual`}

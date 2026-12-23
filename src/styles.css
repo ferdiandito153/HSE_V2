@@ -2010,27 +2010,26 @@ td { color: #626f66; }
   text-align: center;
 }
 
+/* Kolom R — background biru muda kalau ada rencana */
 .riksa-schedule-table td.riksa-month-plan-cell.planned {
-  background: #f2f8f3;
+  background: #dbeafe;
 }
 
-/* Biru = rencana belum lewat */
-.riksa-plan-entry,
-.riksa-plan-entry.entry-planned {
+/* Tombol tanggal rencana — biru */
+.riksa-plan-entry {
   display: inline-grid;
   width: 22px;
   height: 22px;
   place-items: center;
   padding: 0;
   color: #fff;
-  background: #1a56db;
+  background: #1d4ed8;
   border: 0;
   border-radius: 5px;
   font-size: 9px;
   font-weight: 700;
   cursor: pointer;
 }
-
 .riksa-plan-entry:hover,
 .riksa-plan-entry:focus-visible {
   background: #1e40af;
@@ -2038,32 +2037,28 @@ td { color: #626f66; }
   outline-offset: 2px;
 }
 
-/* Kuning = aktual sudah terlaksana */
-.riksa-plan-entry.entry-actual {
-  background: #d97706;
-  color: #fff;
+/* Kolom A — kuning kalau aktual terisi */
+.riksa-schedule-table td.riksa-month-actual-cell {
+  background: #fcfdfc;
+  font-size: 10px;
+  font-weight: 600;
+  color: #374151;
 }
-.riksa-plan-entry.entry-actual:hover {
-  background: #b45309;
-  outline-color: #fde68a;
-}
-
-/* Merah = tidak terlaksana */
-.riksa-plan-entry.entry-missed {
-  background: #dc2626;
-  color: #fff;
-}
-.riksa-plan-entry.entry-missed:hover {
-  background: #b91c1c;
-  outline-color: #fecaca;
+.riksa-schedule-table td.riksa-month-actual-cell.actual-filled {
+  background: #fde68a;
+  color: #78350f;
+  font-weight: 700;
 }
 
-/* Sel aktual jika sudah terisi */
-.riksa-month-plan-cell.actual-done {
-  background: #fffbeb;
+/* Kolom A — merah kalau sudah lewat & tidak aktual */
+.riksa-schedule-table td.riksa-month-actual-cell.actual-missed {
+  background: #fee2e2;
+  color: #991b1b;
 }
-.riksa-month-plan-cell.missed {
-  background: #fff1f1;
+.riksa-schedule-table td.riksa-month-actual-cell.actual-missed::after {
+  content: "✕";
+  font-size: 9px;
+  font-weight: 700;
 }
 
 .riksa-schedule-table td.riksa-month-actual-cell {
@@ -7584,9 +7579,9 @@ td { color: #626f66; }
   align-items: center;
   gap: 5px;
 }
-.riksa-legend-planned  { color: #1a56db; }
-.riksa-legend-actual   { color: #d97706; }
-.riksa-legend-missed   { color: #dc2626; }
+.riksa-legend-planned  { color: #1d4ed8; }
+.riksa-legend-actual   { color: #92400e; }
+.riksa-legend-missed   { color: #991b1b; }
 .riksa-legend-empty    { color: #9ca3af; }
 
 /* Cell base */
