@@ -24,6 +24,8 @@ export const NAVIGATION = [
     items: [
       { key: "reports", label: "HSE Reports", icon: "FileText" },
       { key: "inspection", label: "Safety Inspection", icon: "ClipboardCheck" },
+      { key: "tracking", label: "Form Tracking", icon: "ListChecks" },
+      { key: "auditDocuments", label: "Audit Document", icon: "FileText" },
       { key: "apar", label: "APAR", icon: "Flame" },
       { key: "riksa", label: "Riksa Uji", icon: "Gauge" },
       { key: "hiradc", label: "HIRADC / IBPR", icon: "ShieldAlert" },
@@ -52,6 +54,11 @@ export const MODULE_CONFIG = {
     title: "Safety Inspection",
     subtitle: "Pengelolaan inspeksi dan tindak lanjut temuan",
     description: "Checklist, temuan, PIC, dan corrective action",
+  },
+  auditDocuments: {
+    title: "Audit Document",
+    subtitle: "Dokumen pendukung audit HSE",
+    description: "Upload dan unduh dokumen audit",
   },
   apar: {
     title: "APAR Management",

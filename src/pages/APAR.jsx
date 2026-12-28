@@ -2,11 +2,13 @@
 import {
   AlertTriangle,
   CalendarDays,
+  Check,
   ChevronRight,
   ClipboardCheck,
   ExternalLink,
   Flame,
   FileUp,
+  Image,
   MapPin,
   Pencil,
   Plus,
@@ -19,6 +21,42 @@ import {
 import { api } from "../api";
 import { APAR_FORM_URL } from "../utils/constants";
 import { SafetyProgress } from "../components/SafetyWidgets";
+
+const MAX_LAYOUT_FILE_BYTES = 8 * 1024 * 1024;
+const APAR_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const LAYOUT_MIME_TYPES = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const separator = dataUrl.indexOf(",");
+      if (separator < 0) {
+        reject(new Error("File layout tidak dapat dibaca."));
+        return;
+      }
+      resolve(dataUrl.slice(separator + 1));
+    };
+    reader.onerror = () => reject(new Error("Gagal membaca file layout."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function createLayoutObjectUrl(fileData, mimeType) {
+  const binary = atob(fileData);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+}
 
 function normalizeDate(value) {
   return value ? String(value).slice(0, 10) : "";
@@ -75,6 +113,12 @@ function latestInspection(schedules) {
     .sort((left, right) => (
       normalizeDate(right.actual_date).localeCompare(normalizeDate(left.actual_date))
     ))[0] || null;
+}
+
+function latestScheduleIsChecked(equipment, schedules) {
+  const schedule = latestSchedule(schedules);
+  if (schedule) return Boolean(normalizeDate(schedule.actual_date));
+  return Boolean(normalizeDate(equipment.last_inspection_date));
 }
 
 function getConditionClass(status) {
@@ -191,19 +235,35 @@ function getLayoutFile(location) {
   return null;
 }
 export default function APAR({ token, notify }) {
+  const currentYear = new Date().getFullYear();
   const [equipment, setEquipment] = useState([]);
   const [schedules, setSchedules] = useState([]);
   const [orphanedSchedules, setOrphanedSchedules] = useState([]);
+  const [calendarYear, setCalendarYear] = useState(currentYear);
   const [search, setSearch] = useState("");
   const [conditionFilter, setConditionFilter] = useState("Semua");
+  const [inspectionFilter, setInspectionFilter] = useState("Semua");
   const [selectedLocation, setSelectedLocation] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modal, setModal] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [layoutLoadingId, setLayoutLoadingId] = useState("");
+  const [layoutPreview, setLayoutPreview] = useState(null);
+  const [inspectionPhotoLoadingId, setInspectionPhotoLoadingId] = useState("");
+  const [inspectionPhotoPreview, setInspectionPhotoPreview] = useState(null);
+  const [modalError, setModalError] = useState("");
   const [importingInventory, setImportingInventory] = useState(false);
   const [cleaningDemo, setCleaningDemo] = useState(false);
   const [detailTab, setDetailTab] = useState("list"); // "list" | "denah"
+
+  useEffect(() => () => {
+    if (layoutPreview?.url) URL.revokeObjectURL(layoutPreview.url);
+  }, [layoutPreview]);
+
+  useEffect(() => () => {
+    if (inspectionPhotoPreview?.url) URL.revokeObjectURL(inspectionPhotoPreview.url);
+  }, [inspectionPhotoPreview]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -249,6 +309,60 @@ export default function APAR({ token, notify }) {
       getEquipmentStatus(item, latestInspection(itemSchedules)),
     ];
   })), [activeEquipment, schedulesByEquipment]);
+  const checkedByEquipment = useMemo(() => new Map(activeEquipment.map((item) => {
+    const itemSchedules = schedulesByEquipment[String(item.equipment_id)] || [];
+    return [
+      String(item.equipment_id),
+      latestScheduleIsChecked(item, itemSchedules),
+    ];
+  })), [activeEquipment, schedulesByEquipment]);
+  const calendarYears = useMemo(() => {
+    const years = new Set([currentYear]);
+    activeEquipment.forEach((item) => {
+      const year = Number(normalizeDate(item.last_inspection_date).slice(0, 4));
+      if (Number.isInteger(year) && year >= 1900 && year <= 9999) years.add(year);
+    });
+    schedules.forEach((schedule) => {
+      [
+        schedule.schedule_year,
+        normalizeDate(schedule.planned_date).slice(0, 4),
+        normalizeDate(schedule.actual_date).slice(0, 4),
+      ].forEach((value) => {
+        const year = Number(value);
+        if (Number.isInteger(year) && year >= 1900 && year <= 9999) years.add(year);
+      });
+    });
+    return [...years].sort((left, right) => right - left);
+  }, [activeEquipment, currentYear, schedules]);
+  const monthlyChecksByEquipment = useMemo(() => {
+    const monthsByEquipment = new Map(activeEquipment.map((item) => [
+      String(item.equipment_id),
+      new Set(),
+    ]));
+    schedules.forEach((schedule) => {
+      const actualDate = normalizeDate(schedule.actual_date);
+      const equipmentMonths = monthsByEquipment.get(String(schedule.equipment_id || ""));
+      if (!actualDate || Number(actualDate.slice(0, 4)) !== calendarYear || !equipmentMonths) return;
+      equipmentMonths.add(Number(actualDate.slice(5, 7)));
+    });
+    activeEquipment.forEach((item) => {
+      const lastInspectionDate = normalizeDate(item.last_inspection_date);
+      const equipmentMonths = monthsByEquipment.get(String(item.equipment_id));
+      if (lastInspectionDate && Number(lastInspectionDate.slice(0, 4)) === calendarYear) {
+        equipmentMonths.add(Number(lastInspectionDate.slice(5, 7)));
+      }
+    });
+    return monthsByEquipment;
+  }, [activeEquipment, calendarYear, schedules]);
+  const calendarEquipment = useMemo(() => (
+    [...activeEquipment].sort((left, right) => (
+      String(left.equipment_no || left.equipment_id).localeCompare(
+        String(right.equipment_no || right.equipment_id),
+        "id",
+        { numeric: true }
+      )
+    ))
+  ), [activeEquipment]);
   const statusCounts = useMemo(() => {
     const counts = {
       Baik: 0,
@@ -274,9 +388,13 @@ export default function APAR({ token, notify }) {
       const matchesSearch = !query || searchText.includes(query);
       const matchesStatus = conditionFilter === "Semua" ||
         statusByEquipment.get(String(item.equipment_id)) === conditionFilter;
-      return matchesSearch && matchesStatus;
+      const isChecked = checkedByEquipment.get(String(item.equipment_id));
+      const matchesInspection = inspectionFilter === "Semua" ||
+        (inspectionFilter === "Sudah dicek" && isChecked) ||
+        (inspectionFilter === "Belum dicek" && !isChecked);
+      return matchesSearch && matchesStatus && matchesInspection;
     });
-  }, [activeEquipment, conditionFilter, search, statusByEquipment]);
+  }, [activeEquipment, conditionFilter, inspectionFilter, search, statusByEquipment, checkedByEquipment]);
   const visibleLocations = useMemo(() => (
     sortLocations([...new Set(filteredEquipment.map((item) => (
       item.actual_location?.trim() || "Lokasi belum diisi"
@@ -288,14 +406,11 @@ export default function APAR({ token, notify }) {
   const locationEquipment = filteredEquipment.filter((item) => (
     (item.actual_location?.trim() || "Lokasi belum diisi") === currentLocation
   ));
-  const inspectedCount = activeEquipment.filter((item) => (
-    Boolean(normalizeDate(item.last_inspection_date)) ||
-    (schedulesByEquipment[String(item.equipment_id)] || []).some((schedule) => normalizeDate(schedule.actual_date))
-  )).length;
-  const plannedCount = activeEquipment.filter((item) => (
-    (schedulesByEquipment[String(item.equipment_id)] || []).some((schedule) => !normalizeDate(schedule.actual_date))
-  )).length;
-  const hasFilters = Boolean(search.trim()) || conditionFilter !== "Semua";
+  const inspectedCount = [...checkedByEquipment.values()].filter(Boolean).length;
+  const uncheckedCount = activeEquipment.length - inspectedCount;
+  const hasFilters = Boolean(search.trim()) ||
+    conditionFilter !== "Semua" ||
+    inspectionFilter !== "Semua";
 
   function openEquipmentEditor(item) {
     setModal({
@@ -310,12 +425,11 @@ export default function APAR({ token, notify }) {
       expirationDate: normalizeDate(item.expiration_date),
       actualLocation: item.actual_location || "",
       notes: item.notes || "",
+      layoutFile: null,
+      layoutFileMimeType: "",
+      layoutFileName: item.layout_file_name || "",
     });
-  }
-
-  function openInspectionFormShortcut() {
-    const target = locationEquipment[0] || activeEquipment[0];
-    if (target) openInspectionEditor(target);
+    setModalError("");
   }
 
   function openEquipmentCreator() {
@@ -330,33 +444,107 @@ export default function APAR({ token, notify }) {
       expirationDate: "",
       actualLocation: currentLocation === "Lokasi belum diisi" ? "" : currentLocation,
       notes: "",
+      layoutFile: null,
+      layoutFileMimeType: "",
+      layoutFileName: "",
     });
-  }
-
-  function openInspectionEditor(item) {
-    const previous = latestSchedule(schedulesByEquipment[String(item.equipment_id)] || []);
-    const today = new Date();
-    const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    setModal({
-      type: "inspection",
-      equipmentId: item.equipment_id,
-      equipmentNo: item.equipment_no || "",
-      equipmentName: item.equipment_name || "",
-      scheduleYear: String(previous?.schedule_year || today.getFullYear()),
-      plannedDate: normalizeDate(previous?.planned_date) || localDate,
-      actualDate: normalizeDate(previous?.actual_date),
-      conditionStatus: previous?.condition_status || "",
-      actualNotes: previous?.actual_notes || "",
-    });
+    setModalError("");
   }
 
   function updateModal(field, value) {
     setModal((current) => ({ ...current, [field]: value }));
   }
 
+  function chooseLayoutFile(event) {
+    const file = event.target.files?.[0] || null;
+    if (!file) {
+      updateModal("layoutFile", null);
+      updateModal("layoutFileMimeType", "");
+      setModalError("");
+      return;
+    }
+
+    const extension = file.name.split(".").pop()?.toLowerCase() || "";
+    const mimeType = LAYOUT_MIME_TYPES[extension];
+    if (file.size > MAX_LAYOUT_FILE_BYTES) {
+      updateModal("layoutFile", null);
+      updateModal("layoutFileMimeType", "");
+      setModalError("Ukuran file layout maksimal 8 MB.");
+      event.target.value = "";
+      return;
+    }
+    if (!mimeType || (file.type && file.type !== mimeType)) {
+      updateModal("layoutFile", null);
+      updateModal("layoutFileMimeType", "");
+      setModalError("Format file layout harus PDF, JPG, PNG, atau WebP.");
+      event.target.value = "";
+      return;
+    }
+
+    setModalError("");
+    updateModal("layoutFile", file);
+    updateModal("layoutFileMimeType", mimeType);
+  }
+
+  async function toggleLayoutPreview(item) {
+    if (layoutPreview?.equipmentId === item.equipment_id) {
+      setLayoutPreview(null);
+      return;
+    }
+    setLayoutLoadingId(item.equipment_id);
+    try {
+      const result = await api("apar.layout.get", {
+        equipment_id: item.equipment_id,
+      }, token);
+      if (!result?.fileData || !result?.mimeType) {
+        throw new Error("Respons file layout dari backend tidak valid.");
+      }
+      const url = createLayoutObjectUrl(result.fileData, result.mimeType);
+      setLayoutPreview({
+        equipmentId: item.equipment_id,
+        fileName: result.fileName || item.layout_file_name,
+        mimeType: result.mimeType,
+        url,
+      });
+    } catch (layoutError) {
+      if (notify) notify(layoutError.message);
+    } finally {
+      setLayoutLoadingId("");
+    }
+  }
+
+  async function toggleInspectionPhoto(schedule) {
+    const scheduleId = String(schedule?.schedule_id || "");
+    if (!scheduleId) return;
+    if (inspectionPhotoPreview?.scheduleId === scheduleId) {
+      setInspectionPhotoPreview(null);
+      return;
+    }
+    setInspectionPhotoLoadingId(scheduleId);
+    try {
+      const result = await api("apar.inspection.photo", { schedule_id: scheduleId }, token);
+      if (
+        !result?.fileData ||
+        !["image/jpeg", "image/png", "image/webp"].includes(result.mimeType)
+      ) {
+        throw new Error("Respons foto bukti pemeriksaan dari backend tidak valid.");
+      }
+      setInspectionPhotoPreview({
+        scheduleId: scheduleId,
+        fileName: result.fileName || schedule.evidence_file_name,
+        url: createLayoutObjectUrl(result.fileData, result.mimeType),
+      });
+    } catch (photoError) {
+      if (notify) notify(photoError.message);
+    } finally {
+      setInspectionPhotoLoadingId("");
+    }
+  }
+
   async function saveEquipment(event) {
     event.preventDefault();
     if (!modal) return;
+    if (modalError) return;
     setSaving(true);
     try {
       const payload = {
@@ -371,6 +559,13 @@ export default function APAR({ token, notify }) {
         actual_location: modal.actualLocation.trim(),
         notes: modal.notes.trim(),
       };
+      if (modal.layoutFile) {
+        payload.layoutFile = {
+          name: modal.layoutFile.name,
+          mimeType: modal.layoutFileMimeType,
+          data: await readFileAsBase64(modal.layoutFile),
+        };
+      }
       const isNew = modal.type === "new-equipment";
       const saved = await api(
         isNew ? "apar.equipment.create" : "apar.equipment.update",
@@ -387,37 +582,6 @@ export default function APAR({ token, notify }) {
       setSelectedLocation(saved.actual_location || "");
       setModal(null);
       if (notify) notify(isNew ? "APAR berhasil ditambahkan." : "Data APAR berhasil diperbarui.");
-    } catch (saveError) {
-      if (notify) notify(saveError.message);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function saveInspection(event) {
-    event.preventDefault();
-    if (!modal) return;
-    setSaving(true);
-    try {
-      const saved = await api("apar.actual.save", {
-        equipment_id: modal.equipmentId,
-        schedule_year: Number(modal.scheduleYear),
-        planned_date: modal.plannedDate,
-        actual_date: modal.actualDate,
-        condition_status: modal.conditionStatus,
-        actual_notes: modal.actualNotes.trim(),
-      }, token);
-      setSchedules((current) => [
-        ...current.filter((item) => String(item.schedule_id) !== String(saved.schedule_id)),
-        saved,
-      ]);
-      setEquipment((current) => current.map((item) => (
-        String(item.equipment_id) === String(saved.equipment_id)
-          ? { ...item, last_inspection_date: saved.actual_date }
-          : item
-      )));
-      setModal(null);
-      if (notify) notify("Catatan pemeriksaan APAR berhasil disimpan.");
     } catch (saveError) {
       if (notify) notify(saveError.message);
     } finally {
@@ -497,14 +661,6 @@ export default function APAR({ token, notify }) {
               <ExternalLink size={14} /> Formulir Pendataan APAR
             </a>
           )}
-          <button
-            type="button"
-            className="secondary-btn"
-            onClick={openInspectionFormShortcut}
-            disabled={loading || !activeEquipment.length}
-          >
-            <ClipboardCheck size={14} /> Formulir Inspeksi APAR
-          </button>
           <button type="button" className="primary-btn compact" onClick={openEquipmentCreator} disabled={loading}>
             <Plus size={15} /> Tambah APAR
           </button>
@@ -531,6 +687,90 @@ export default function APAR({ token, notify }) {
         </div>
       )}
 
+      <section className="apar-calendar-panel" aria-label="Kalender pemeriksaan APAR">
+        <div className="apar-calendar-heading">
+          <div>
+            <span className="section-kicker">PEMANTAUAN BULANAN</span>
+            <h2>Kalender Pemeriksaan APAR</h2>
+            <p>Centang berarti hasil pemeriksaan sudah tercatat pada bulan tersebut; silang berarti belum diperiksa.</p>
+          </div>
+          <label className="apar-calendar-year">
+            <span>Tahun</span>
+            <select
+              value={calendarYear}
+              onChange={(event) => setCalendarYear(Number(event.target.value))}
+              aria-label="Tahun kalender pemeriksaan APAR"
+            >
+              {calendarYears.map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="apar-calendar-legend" aria-label="Keterangan kalender">
+          <span className="checked"><Check size={14} /> Sudah diperiksa</span>
+          <span className="pending"><X size={14} /> Belum diperiksa</span>
+        </div>
+
+        <div className="apar-calendar-scroll">
+          <table className="apar-calendar-table" aria-label={`Pemeriksaan APAR tahun ${calendarYear}`}>
+            <colgroup>
+              <col className="apar-calendar-col-number" />
+              <col className="apar-calendar-col-equipment" />
+              <col className="apar-calendar-col-location" />
+              {APAR_MONTHS.map((month) => <col className="apar-calendar-col-month" key={month} />)}
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowSpan={2} scope="col">No.</th>
+                <th rowSpan={2} scope="col">Item APAR</th>
+                <th rowSpan={2} scope="col">Lokasi</th>
+                <th colSpan={APAR_MONTHS.length} scope="colgroup">{calendarYear}</th>
+              </tr>
+              <tr>
+                {APAR_MONTHS.map((month) => <th key={month} scope="col">{month}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={APAR_MONTHS.length + 3} className="apar-calendar-empty">Memuat data APAR...</td></tr>
+              ) : calendarEquipment.length ? calendarEquipment.map((item, index) => {
+                const checkedMonths = monthlyChecksByEquipment.get(String(item.equipment_id)) || new Set();
+                return (
+                  <tr key={item.equipment_id}>
+                    <td className="apar-calendar-number">{index + 1}</td>
+                    <th scope="row">
+                      <b>{item.equipment_no || item.equipment_id}</b>
+                      <small>{item.equipment_name || "APAR"}</small>
+                    </th>
+                    <td>{item.actual_location || "Lokasi belum diisi"}</td>
+                    {APAR_MONTHS.map((month, monthIndex) => {
+                      const isChecked = checkedMonths.has(monthIndex + 1);
+                      const monthLabel = `${month} ${calendarYear}`;
+                      return (
+                        <td
+                          key={month}
+                          className={`apar-calendar-status${isChecked ? " checked" : " pending"}`}
+                          title={`${item.equipment_no || item.equipment_id} · ${monthLabel}: ${isChecked ? "sudah diperiksa" : "belum diperiksa"}`}
+                          aria-label={`${monthLabel}: ${isChecked ? "sudah diperiksa" : "belum diperiksa"}`}
+                        >
+                          {isChecked ? <Check size={15} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              }) : (
+                <tr>
+                  <td colSpan={APAR_MONTHS.length + 3} className="apar-calendar-empty">
+                    {error ? "Data APAR tidak tersedia." : "Belum ada APAR aktif untuk ditampilkan."}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="apar-summary" aria-label="Ringkasan APAR">
         <article className="apar-summary-card">
           <span className="apar-summary-icon total"><Flame size={17} /></span>
@@ -542,11 +782,11 @@ export default function APAR({ token, notify }) {
         </article>
         <article className="apar-summary-card">
           <span className="apar-summary-icon attention"><ClipboardCheck size={17} /></span>
-          <div><small>Pernah diperiksa</small><strong>{loading ? "—" : inspectedCount}</strong><span>memiliki tanggal aktual</span></div>
+          <div><small>Sudah dicek</small><strong>{loading ? "—" : inspectedCount}</strong><span>jadwal pemeriksaan terbaru sudah direalisasikan</span></div>
         </article>
         <article className="apar-summary-card">
           <span className="apar-summary-icon damaged"><CalendarDays size={17} /></span>
-          <div><small>Jadwal belum aktual</small><strong>{loading ? "—" : plannedCount}</strong><span>masih menunggu realisasi</span></div>
+          <div><small>Belum dicek</small><strong>{loading ? "—" : uncheckedCount}</strong><span>belum ada hasil pada jadwal terbaru</span></div>
         </article>
       </section>
 
@@ -554,7 +794,7 @@ export default function APAR({ token, notify }) {
         <div className="safety-compliance-copy">
           <span className="section-kicker">KETERLAKSANAAN</span>
           <h2>Pemeriksaan APAR</h2>
-          <p>Unit dengan tanggal pemeriksaan aktual yang tercatat.</p>
+          <p>Status dihitung dari jadwal pemeriksaan terbaru setiap unit.</p>
         </div>
         <SafetyProgress
           label="Cakupan pemeriksaan"
@@ -604,6 +844,26 @@ export default function APAR({ token, notify }) {
                       ? activeEquipment.length
                       : statusCounts[value]}
                 </b>
+              </button>
+            ))}
+          </div>
+
+          <div className="apar-check-filters" role="group" aria-label="Filter status pemeriksaan">
+            {[
+              { value: "Semua", label: "Semua status", count: activeEquipment.length },
+              { value: "Sudah dicek", label: "Sudah dicek", count: inspectedCount },
+              { value: "Belum dicek", label: "Belum dicek", count: uncheckedCount },
+            ].map(({ value, label, count }) => (
+              <button
+                type="button"
+                key={value}
+                className={`apar-check-filter${value === "Sudah dicek" ? " checked" : value === "Belum dicek" ? " pending" : ""}${inspectionFilter === value ? " active" : ""}`}
+                onClick={() => setInspectionFilter(value)}
+                aria-pressed={inspectionFilter === value}
+                disabled={loading}
+              >
+                <span>{label}</span>
+                <b>{loading ? "—" : count}</b>
               </button>
             ))}
           </div>
@@ -705,9 +965,6 @@ export default function APAR({ token, notify }) {
                           <ExternalLink size={13} /> Formulir pendataan APAR
                         </a>
                       )}
-                      <button type="button" className="text-action" onClick={openInspectionFormShortcut}>
-                        <ClipboardCheck size={13} /> Buka formulir inspeksi
-                      </button>
                     </div>
                   </div>
                   <div className="apar-unit-list">
@@ -717,6 +974,7 @@ export default function APAR({ token, notify }) {
                       const currentInspection = latestInspection(itemSchedules);
                       const conditionStatus = statusByEquipment.get(String(item.equipment_id));
                       const conditionClass = getConditionClass(conditionStatus);
+                      const isChecked = Boolean(checkedByEquipment.get(String(item.equipment_id)));
                       const seqNo = unitIndex + 1;
                       return (
                         <article className={`apar-unit-card ${conditionClass}`} key={item.equipment_id}>
@@ -728,6 +986,15 @@ export default function APAR({ token, notify }) {
                             </div>
                             <span className={`apar-condition ${conditionClass}`}>{displayStatus(conditionStatus)}</span>
                           </div>
+                          <div className={`apar-inspection-state${isChecked ? " checked" : " pending"}`}>
+                            <ClipboardCheck size={14} />
+                            <b>{isChecked ? "Sudah dicek" : "Belum dicek"}</b>
+                            {isChecked
+                              ? <span>Aktual: {formatDate(currentSchedule?.actual_date || item.last_inspection_date)}</span>
+                              : <span>{currentSchedule?.planned_date
+                                ? `Rencana: ${formatDate(currentSchedule.planned_date)}`
+                                : "Belum ada hasil pemeriksaan"}</span>}
+                          </div>
                           <div className="apar-unit-facts">
                             <div><small>Penanggung jawab</small><b>{getResponsiblePerson(item) || "Belum diisi"}</b></div>
                             <div><small>Jenis</small><b>{item.equipment_name || "Belum diisi"}</b></div>
@@ -738,12 +1005,71 @@ export default function APAR({ token, notify }) {
                             <div><small>Status jadwal</small><b>{formatScheduleStatus(currentSchedule?.status)}</b></div>
                             <div className="apar-note-fact"><small>Keterangan</small><b>{currentInspection?.actual_notes || getEquipmentNotes(item.notes) || "Belum ada keterangan"}</b></div>
                           </div>
+                          {currentInspection?.evidence_file_name && (
+                            <div className="apar-layout-attachment">
+                              <div>
+                                <small>Bukti foto pemeriksaan</small>
+                                <b>{currentInspection.evidence_file_name}</b>
+                              </div>
+                              <button
+                                type="button"
+                                className="text-action"
+                                onClick={() => toggleInspectionPhoto(currentInspection)}
+                                disabled={inspectionPhotoLoadingId === currentInspection.schedule_id}
+                              >
+                                <Image size={13} />
+                                {inspectionPhotoLoadingId === currentInspection.schedule_id
+                                  ? "Memuat foto..."
+                                  : inspectionPhotoPreview?.scheduleId === currentInspection.schedule_id
+                                    ? "Tutup foto"
+                                    : "Lihat foto"}
+                              </button>
+                            </div>
+                          )}
+                          {inspectionPhotoPreview?.scheduleId === currentInspection?.schedule_id && (
+                            <div className="apar-layout-preview">
+                              <img
+                                src={inspectionPhotoPreview.url}
+                                alt={`Bukti pemeriksaan ${item.equipment_no}`}
+                              />
+                            </div>
+                          )}
+                          {item.layout_file_name && (
+                            <div className="apar-layout-attachment">
+                              <div>
+                                <small>File layout APAR</small>
+                                <b>{item.layout_file_name}</b>
+                              </div>
+                              <button
+                                type="button"
+                                className="text-action"
+                                onClick={() => toggleLayoutPreview(item)}
+                                disabled={layoutLoadingId === item.equipment_id}
+                              >
+                                <ExternalLink size={13} />
+                                {layoutLoadingId === item.equipment_id
+                                  ? "Memuat layout..."
+                                  : layoutPreview?.equipmentId === item.equipment_id
+                                    ? "Tutup layout"
+                                    : "Lihat layout"}
+                              </button>
+                            </div>
+                          )}
+                          {layoutPreview?.equipmentId === item.equipment_id && (
+                            <div className="apar-layout-preview">
+                              {layoutPreview.mimeType.startsWith("image/") ? (
+                                <img src={layoutPreview.url} alt={`Layout ${item.equipment_no}`} />
+                              ) : (
+                                <iframe
+                                  src={layoutPreview.url}
+                                  title={`Layout ${item.equipment_no}`}
+                                />
+                              )}
+                            </div>
+                          )}
                           <div className="apar-unit-actions">
                             <button type="button" className="text-action" onClick={() => openEquipmentEditor(item)}>
                               <Pencil size={13} /> Edit data APAR
-                            </button>
-                            <button type="button" className="text-action" onClick={() => openInspectionEditor(item)}>
-                              <Plus size={14} /> Catat pemeriksaan
                             </button>
                           </div>
                         </article>
@@ -752,7 +1078,7 @@ export default function APAR({ token, notify }) {
                   </div>
                   <div className="apar-detail-footnote">
                     <AlertTriangle size={15} />
-                    <span>Status kedaluwarsa ditentukan dari tanggal kedaluwarsa unit atau hasil pemeriksaan. Keterangan pemeriksaan menampilkan catatan hasil pemeriksaan.</span>
+                    <span>“Sudah dicek” berarti jadwal terbaru memiliki tanggal aktual. “Belum dicek” berarti jadwal terbaru belum direalisasikan. Status kondisi APAR tetap ditampilkan terpisah.</span>
                   </div>
                 </>
               ) : (
@@ -823,7 +1149,7 @@ export default function APAR({ token, notify }) {
         <div className="apar-modal-backdrop">
           <form
             className="user-form apar-modal"
-            onSubmit={modal.type === "inspection" ? saveInspection : saveEquipment}
+            onSubmit={saveEquipment}
             role="dialog"
             aria-modal="true"
             aria-labelledby="apar-modal-title"
@@ -831,11 +1157,7 @@ export default function APAR({ token, notify }) {
             <div className="table-toolbar">
               <div>
                 <h3 id="apar-modal-title">
-                  {modal.type === "new-equipment"
-                    ? "Tambah APAR"
-                    : modal.type === "equipment"
-                      ? "Edit Data APAR"
-                      : "Catat Pemeriksaan APAR"}
+                  {modal.type === "new-equipment" ? "Tambah APAR" : "Edit Data APAR"}
                 </h3>
                 <p className="muted">{modal.equipmentNo}{modal.equipmentName ? ` · ${modal.equipmentName}` : ""}</p>
               </div>
@@ -844,10 +1166,9 @@ export default function APAR({ token, notify }) {
               </button>
             </div>
 
-            {modal.type === "equipment" || modal.type === "new-equipment" ? (
-              <>
+            <>
                 <label>
-                  Nomor APAR
+                  Nomor APAR *
                   <input
                     value={modal.equipmentNo}
                     onChange={(event) => updateModal("equipmentNo", event.target.value)}
@@ -856,7 +1177,7 @@ export default function APAR({ token, notify }) {
                   />
                 </label>
                 <label>
-                  Jenis APAR
+                  Jenis APAR *
                   <input
                     value={modal.equipmentName}
                     onChange={(event) => updateModal("equipmentName", event.target.value)}
@@ -865,49 +1186,54 @@ export default function APAR({ token, notify }) {
                   />
                 </label>
                 <label>
-                  Penanggung jawab
+                  Penanggung jawab{modal.type === "new-equipment" ? " *" : ""}
                   <input
                     value={modal.responsiblePerson}
                     onChange={(event) => updateModal("responsiblePerson", event.target.value)}
                     maxLength={200}
+                    required={modal.type === "new-equipment"}
                   />
                 </label>
                 <div className="apar-form-grid">
                   <label>
-                    Merk
+                    Merk{modal.type === "new-equipment" ? " *" : ""}
                     <input
                       value={modal.brand}
                       onChange={(event) => updateModal("brand", event.target.value)}
                       maxLength={150}
+                      required={modal.type === "new-equipment"}
                     />
                   </label>
                   <label>
-                    Volume
+                    Volume{modal.type === "new-equipment" ? " *" : ""}
                     <input
                       value={modal.capacity}
                       onChange={(event) => updateModal("capacity", event.target.value)}
                       maxLength={100}
+                      required={modal.type === "new-equipment"}
                     />
                   </label>
                   <label>
-                    Tanggal refill
+                    Tanggal refill{modal.type === "new-equipment" ? " *" : ""}
                     <input
                       type="date"
                       value={modal.refillDate}
                       onChange={(event) => updateModal("refillDate", event.target.value)}
+                      required={modal.type === "new-equipment"}
                     />
                   </label>
                   <label>
-                    Tanggal kedaluwarsa
+                    Tanggal kedaluwarsa{modal.type === "new-equipment" ? " *" : ""}
                     <input
                       type="date"
                       value={modal.expirationDate}
                       onChange={(event) => updateModal("expirationDate", event.target.value)}
+                      required={modal.type === "new-equipment"}
                     />
                   </label>
                 </div>
                 <label>
-                  Lokasi aktual
+                  Lokasi aktual *
                   <input
                     value={modal.actualLocation}
                     onChange={(event) => updateModal("actualLocation", event.target.value)}
@@ -916,73 +1242,33 @@ export default function APAR({ token, notify }) {
                   />
                 </label>
                 <label>
-                  Catatan alat
+                  Catatan alat{modal.type === "new-equipment" ? " *" : ""}
                   <textarea
                     rows={3}
                     value={modal.notes}
                     onChange={(event) => updateModal("notes", event.target.value)}
                     maxLength={2000}
+                    required={modal.type === "new-equipment"}
                   />
                 </label>
-              </>
-            ) : (
-              <>
-                <div className="apar-form-grid">
-                  <label>
-                    Tahun jadwal
-                    <input
-                      type="number"
-                      min="1900"
-                      max="9999"
-                      value={modal.scheduleYear}
-                      onChange={(event) => updateModal("scheduleYear", event.target.value)}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Tanggal rencana
-                    <input
-                      type="date"
-                      value={modal.plannedDate}
-                      onChange={(event) => updateModal("plannedDate", event.target.value)}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Tanggal pemeriksaan aktual
-                    <input
-                      type="date"
-                      value={modal.actualDate}
-                      onChange={(event) => updateModal("actualDate", event.target.value)}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Kondisi APAR
-                    <select
-                      value={modal.conditionStatus}
-                      onChange={(event) => updateModal("conditionStatus", event.target.value)}
-                      required
-                    >
-                      <option value="">Pilih kondisi...</option>
-                      <option value="Baik / Good">Baik / Good</option>
-                      <option value="Rusak / Damaged">Rusak / Damaged</option>
-                      <option value="Expire">Kedaluwarsa (Expire)</option>
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  Catatan aktual / detail kondisi
-                  <textarea
-                    rows={4}
-                    value={modal.actualNotes}
-                    onChange={(event) => updateModal("actualNotes", event.target.value)}
-                    maxLength={2000}
-                    placeholder="Jelaskan temuan, misalnya tekanan rendah, segel rusak, atau tanggal kedaluwarsa"
+                <label className="apar-layout-file-field">
+                  File layout / denah APAR{modal.type === "new-equipment" ? " *" : ""}
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                    onChange={chooseLayoutFile}
+                    disabled={saving}
+                    required={modal.type === "new-equipment"}
                   />
+                  <small>
+                    {modal.layoutFile?.name ||
+                      (modal.layoutFileName
+                        ? `File tersimpan: ${modal.layoutFileName}`
+                        : "PDF, JPG, PNG, atau WebP · maksimal 8 MB")}
+                  </small>
                 </label>
-              </>
-            )}
+                {modalError && <div className="apar-api-error" role="alert">{modalError}</div>}
+            </>
 
             <div className="form-actions">
               <button type="button" className="secondary-btn" onClick={() => setModal(null)} disabled={saving}>Batal</button>

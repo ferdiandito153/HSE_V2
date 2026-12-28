@@ -308,7 +308,8 @@ function jobSafetyNormalizeJsa_(input) {
         supervisor: jobSafetyText_(signoffs.positions && signoffs.positions.supervisor, "position", 120),
         processOwner: jobSafetyText_(signoffs.positions && signoffs.positions.processOwner, "position", 120)
       }
-    }
+    },
+    sika: input.sika ? jobSafetyNormalizeSikaJsa_(input.sika) : null
   };
 }
 
@@ -316,13 +317,176 @@ function jobSafetyValidateReadyJsa_(jsa) {
   ["jobName", "company", "location", "jobDate"].forEach(function (field) {
     if (!jsa[field]) throw err_("VALIDATION", field + " is required before submission");
   });
-  if (!jsa.workTypes.length || !jsa.workers.length) {
+  if (
+    (!jsa.workTypes.length && !(jsa.sika && jsa.sika.otherWorkType)) ||
+    !jsa.workers.length
+  ) {
     throw err_("VALIDATION", "Select at least one work type and enter one worker");
+  }
+  if (jsa.sika) {
+    jobSafetyValidateLocalDateTime_(jsa.sika.jobStart, "jobStart");
+    jobSafetyValidateLocalDateTime_(jsa.sika.jobEnd, "jobEnd");
+    if (jsa.sika.jobEnd < jsa.sika.jobStart) {
+      throw err_("VALIDATION", "Job end cannot be earlier than job start");
+    }
+    if (!jsa.sika.hazards.length && !jsa.sika.otherHazard) {
+      throw err_("VALIDATION", "Select or describe at least one potential hazard");
+    }
+    if (!jsa.sika.workerDetails.some(function (worker) { return worker.name; })) {
+      throw err_("VALIDATION", "Enter at least one named worker in the SIKA worker list");
+    }
+    return;
   }
   if (!jsa.steps.length || jsa.steps.some(function (step) {
     return !step.stage || !step.hazard || !step.control || !step.responsible;
   })) {
     throw err_("VALIDATION", "Each JSA step needs a task, hazard, control, and responsible person");
+  }
+}
+
+function jobSafetyNormalizeSikaJsa_(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw err_("VALIDATION", "SIKA JSA data must be an object");
+  }
+  var allowedWorkTypes = [
+    "Kerja panas (hot work)", "Kerja dingin (cold work)", "Galian (excavation)",
+    "Ruang terbatas (confined space)", "Instalasi listrik / mesin",
+    "Bekerja di ketinggian", "Pengangkatan (lifting)"
+  ];
+  var allowedHazards = [
+    "Tekanan gas", "Ledakan", "Kebakaran", "Arus listrik", "Kebisingan",
+    "Korosif", "Radiasi", "Keracunan", "Kekurangan oksigen", "Bahaya terjepit",
+    "Bahaya jatuh", "Perancah", "Peralatan bergerak", "Pengangkatan beban",
+    "Cuaca", "Terpeleset", "Kecelakaan lalu lintas", "Tumpahan B3/LB3",
+    "Iritasi kulit/mata", "Kejatuhan/tertimpa benda", "Permukaan panas/percikan",
+    "Benda tajam/berputar", "Debu/asap las"
+  ];
+  var allowedPpe = [
+    "Helm Safety", "Sepatu Safety", "Kacamata Safety", "Sarung Safety",
+    "Pelindung Telinga", "Masker/respirator", "Pelindung Wajah/las",
+    "Full Body Harness", "Alat Bantu Pernapasan", "Apron/baju pelindung",
+    "Rompi Reflektif"
+  ];
+  var allowedRequirements = [
+    "Job Safety Analysis", "Rencana HSE", "Toolbox Meeting", "APAR (pemadam api)",
+    "Kepesertaan BPJS TK", "MSDS/SDS bahan kimia", "Alat Kerja Layak Pakai",
+    "Pembatas dan Rambu", "Fire Watch", "Stand by Man", "Scaffolding Diperiksa",
+    "Ventilasi", "LOTO", "Grounding", "Pembilasan Dengan Air", "Pasokan Udara",
+    "Inert Purging", "Sertifikat Kompetensi"
+  ];
+  var workTypes = jobSafetyList_(input.workTypes || [], "sika.workTypes", 10, 100);
+  var hazards = jobSafetyList_(input.hazards || [], "sika.hazards", 30, 120);
+  var ppe = jobSafetyList_(input.ppe || [], "sika.ppe", 20, 120);
+  var requirements = jobSafetyList_(input.requirements || [], "sika.requirements", 25, 120);
+  if (
+    workTypes.some(function (item) { return allowedWorkTypes.indexOf(item) < 0; }) ||
+    hazards.some(function (item) { return allowedHazards.indexOf(item) < 0; }) ||
+    ppe.some(function (item) { return allowedPpe.indexOf(item) < 0; }) ||
+    requirements.some(function (item) { return allowedRequirements.indexOf(item) < 0; })
+  ) {
+    throw err_("VALIDATION", "SIKA JSA contains an unsupported checklist item");
+  }
+
+  var gas = input.gasMeasurement || {};
+  var emergency = input.emergency || {};
+  var approvals = input.approvals || {};
+  var stoppage = input.stoppage || {};
+  var completion = input.completion || {};
+  var workerDetails = input.workerDetails || [];
+  if (!Array.isArray(workerDetails) || workerDetails.length > 8) {
+    throw err_("VALIDATION", "SIKA JSA supports up to 8 workers");
+  }
+  workerDetails = workerDetails.map(function (worker, index) {
+    worker = worker || {};
+    return {
+      name: jobSafetyText_(worker.name, "workerDetails[" + index + "].name", 120),
+      position: jobSafetyText_(worker.position, "workerDetails[" + index + "].position", 120),
+      idNumber: jobSafetyText_(worker.idNumber, "workerDetails[" + index + "].idNumber", 80)
+    };
+  });
+
+  var validations = input.dailyValidations || [];
+  if (!Array.isArray(validations) || validations.length > 7) {
+    throw err_("VALIDATION", "SIKA JSA supports up to 7 daily validations");
+  }
+  validations = validations.map(function (item, index) {
+    item = item || {};
+    var date = item.date ? jobSafetyValidateDate_(item.date, "dailyValidations[" + index + "].date") : "";
+    return {
+      date: date,
+      time: jobSafetyText_(item.time, "dailyValidations[" + index + "].time", 10),
+      validator: jobSafetyText_(item.validator, "dailyValidations[" + index + "].validator", 120),
+      recipient: jobSafetyText_(item.recipient, "dailyValidations[" + index + "].recipient", 120),
+      overtimeUntil: jobSafetyText_(item.overtimeUntil, "dailyValidations[" + index + "].overtimeUntil", 10),
+      hseSignature: jobSafetyText_(item.hseSignature, "dailyValidations[" + index + "].hseSignature", 120),
+      vendorSignature: jobSafetyText_(item.vendorSignature, "dailyValidations[" + index + "].vendorSignature", 120)
+    };
+  });
+
+  return {
+    jsaNumber: jobSafetyText_(input.jsaNumber, "sika.jsaNumber", 120),
+    jobStart: jobSafetyText_(input.jobStart, "sika.jobStart", 30),
+    jobEnd: jobSafetyText_(input.jobEnd, "sika.jobEnd", 30),
+    workTypes: workTypes,
+    otherWorkType: jobSafetyText_(input.otherWorkType, "sika.otherWorkType", 250),
+    hazards: hazards,
+    otherHazard: jobSafetyText_(input.otherHazard, "sika.otherHazard", 1000),
+    ppe: ppe,
+    otherPpe: jobSafetyText_(input.otherPpe, "sika.otherPpe", 250),
+    requirements: requirements,
+    otherRequirement: jobSafetyText_(input.otherRequirement, "sika.otherRequirement", 500),
+    gasMeasurement: {
+      oxygen: jobSafetyText_(gas.oxygen, "gasMeasurement.oxygen", 30),
+      lel: jobSafetyText_(gas.lel, "gasMeasurement.lel", 30),
+      h2s: jobSafetyText_(gas.h2s, "gasMeasurement.h2s", 30),
+      co: jobSafetyText_(gas.co, "gasMeasurement.co", 30),
+      officer: jobSafetyText_(gas.officer, "gasMeasurement.officer", 120),
+      time: jobSafetyText_(gas.time, "gasMeasurement.time", 10)
+    },
+    emergency: {
+      contact: jobSafetyText_(emergency.contact, "emergency.contact", 120),
+      assemblyPoint: jobSafetyText_(emergency.assemblyPoint, "emergency.assemblyPoint", 250),
+      notes: jobSafetyText_(emergency.notes, "emergency.notes", 500)
+    },
+    workerDetails: workerDetails,
+    approvals: {
+      vendor: jobSafetyNormalizeApproval_(approvals.vendor, "approvals.vendor"),
+      processOwner: jobSafetyNormalizeApproval_(approvals.processOwner, "approvals.processOwner"),
+      hse: jobSafetyNormalizeApproval_(approvals.hse, "approvals.hse")
+    },
+    dailyValidations: validations,
+    stoppage: {
+      reason: jobSafetyText_(stoppage.reason, "stoppage.reason", 500),
+      dateTime: jobSafetyText_(stoppage.dateTime, "stoppage.dateTime", 30),
+      stoppedBy: jobSafetyText_(stoppage.stoppedBy, "stoppage.stoppedBy", 120)
+    },
+    completion: {
+      completed: completion.completed === true,
+      continuedWithNewPermit: completion.continuedWithNewPermit === true,
+      areaClean: completion.areaClean === true,
+      equipmentRemoved: completion.equipmentRemoved === true,
+      dateTime: jobSafetyText_(completion.dateTime, "completion.dateTime", 30),
+      reportedBy: jobSafetyText_(completion.reportedBy, "completion.reportedBy", 120),
+      approvedBy: jobSafetyText_(completion.approvedBy, "completion.approvedBy", 120)
+    }
+  };
+}
+
+function jobSafetyNormalizeApproval_(input, field) {
+  input = input || {};
+  return {
+    name: jobSafetyText_(input.name, field + ".name", 120),
+    position: jobSafetyText_(input.position, field + ".position", 120),
+    dateTime: jobSafetyText_(input.dateTime, field + ".dateTime", 30)
+  };
+}
+
+function jobSafetyValidateLocalDateTime_(value, field) {
+  var match = String(value || "").match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) throw err_("VALIDATION", field + " must use YYYY-MM-DDTHH:mm format");
+  jobSafetyValidateDate_(match[1], field);
+  if (Number(match[2]) > 23 || Number(match[3]) > 59) {
+    throw err_("VALIDATION", field + " is not a valid date and time");
   }
 }
 

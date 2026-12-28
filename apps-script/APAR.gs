@@ -1,5 +1,17 @@
 var HSE = typeof HSE === "undefined" ? { SCHEMA: {} } : HSE;
 HSE.SCHEMA = HSE.SCHEMA || {};
+var APAR_LAYOUT_FOLDER_PROPERTY = "APAR_LAYOUT_FILE_FOLDER_ID";
+var APAR_INSPECTION_PHOTO_FOLDER_PROPERTY = "APAR_INSPECTION_PHOTO_FOLDER_ID";
+var APAR_LAYOUT_MAX_BYTES = 8 * 1024 * 1024;
+var APAR_INSPECTION_PHOTO_MAX_BYTES = 700 * 1024;
+var APAR_INSPECTION_PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+var APAR_LAYOUT_MIME_TYPES = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp"
+};
 
 var APARAPI = {
   list: function () {
@@ -14,8 +26,13 @@ var APARAPI = {
         responsible_person: responsiblePerson,
         refill_date: aparDateOnly_(item.refill_date),
         expiration_date: aparDateOnly_(item.expiration_date),
-        last_inspection_date: aparDateOnly_(item.last_inspection_date)
+        last_inspection_date: aparDateOnly_(item.last_inspection_date),
+        layout_file_name: String(item.layout_file_name || ""),
+        layout_mime_type: String(item.layout_mime_type || "")
       });
+    });
+    equipment.forEach(function (item) {
+      delete item.layout_file_id;
     });
     var equipmentById = {};
     equipment.forEach(function (item) {
@@ -44,6 +61,8 @@ var APARAPI = {
         condition_status: String(schedule.condition_status || ""),
         schedule_notes: String(schedule.schedule_notes || ""),
         actual_notes: String(schedule.actual_notes || ""),
+        evidence_file_name: String(schedule.evidence_file_name || ""),
+        evidence_mime_type: String(schedule.evidence_mime_type || ""),
         created_at: schedule.created_at || "",
         updated_at: schedule.updated_at || ""
       };
@@ -55,6 +74,35 @@ var APARAPI = {
       equipment: equipment,
       schedules: schedules,
       orphaned_schedules: orphanedSchedules
+    };
+  },
+
+  getInspectionPhoto: function (payload, user) {
+    aparEnsureSchemas_();
+    if (!user || ["ADMIN", "HSE"].indexOf(String(user.role)) < 0) {
+      throw err_("FORBIDDEN", "Only HSE or an admin can view APAR inspection photos");
+    }
+    var scheduleId = String(payload && payload.schedule_id || "").trim();
+    if (!scheduleId) {
+      throw err_("VALIDATION", "schedule_id is required");
+    }
+    var matches = DB.find("APAR_SCHEDULES", "schedule_id", scheduleId);
+    if (matches.length !== 1) {
+      throw err_("NOT_FOUND", "APAR inspection schedule was not found");
+    }
+    var fileId = String(matches[0].evidence_file_id || "");
+    if (!fileId) {
+      throw err_("NOT_FOUND", "This APAR inspection does not have a photo");
+    }
+    var file = DriveApp.getFileById(fileId);
+    var mimeType = file.getMimeType();
+    if (APAR_INSPECTION_PHOTO_MIME_TYPES.indexOf(mimeType) < 0) {
+      throw err_("DATA", "APAR inspection evidence is not a supported image");
+    }
+    return {
+      fileName: String(matches[0].evidence_file_name || file.getName()),
+      mimeType: mimeType,
+      fileData: Utilities.base64Encode(file.getBlob().getBytes())
     };
   },
 
@@ -98,7 +146,10 @@ var APARAPI = {
     if (payload.expiration_date === undefined) {
       expirationDate = aparDateOnly_(matches[0].expiration_date);
     }
-
+    var uploadedLayout = null;
+    if (payload.layoutFile) {
+      uploadedLayout = aparStoreLayoutFile_(payload.layoutFile, equipmentNo);
+    }
     var record = {
       equipment_id: equipmentId,
       equipment_no: equipmentNo,
@@ -110,15 +161,28 @@ var APARAPI = {
       expiration_date: expirationDate,
       actual_location: actualLocation,
       notes: notes,
+      layout_file_id: uploadedLayout ? uploadedLayout.fileId : String(matches[0].layout_file_id || ""),
+      layout_file_name: uploadedLayout ? uploadedLayout.fileName : String(matches[0].layout_file_name || ""),
+      layout_mime_type: uploadedLayout ? uploadedLayout.mimeType : String(matches[0].layout_mime_type || ""),
       updated_at: new Date().toISOString()
     };
-    DB.update("APAR_EQUIPMENT", "equipment_id", equipmentId, record);
+    try {
+      DB.update("APAR_EQUIPMENT", "equipment_id", equipmentId, record);
+    } catch (error) {
+      if (uploadedLayout) {
+        aparTrashLayoutFile_(uploadedLayout.fileId);
+      }
+      throw error;
+    }
     Audit.write(user.user_id, "APAR_EQUIPMENT", "UPDATE", equipmentId, {
       equipment_no: equipmentNo,
-      actual_location: actualLocation
+      actual_location: actualLocation,
+      layout_file_name: record.layout_file_name
     });
 
-    return Object.assign({}, matches[0], record);
+    var response = Object.assign({}, matches[0], record);
+    delete response.layout_file_id;
+    return response;
   },
 
   createEquipment: function (payload, user) {
@@ -136,11 +200,23 @@ var APARAPI = {
     var notes = String(payload.notes || "").trim();
 
     aparValidateEquipmentFields_(equipmentNo, equipmentName, responsiblePerson, brand, capacity, actualLocation, notes);
+    aparValidateRequiredEquipmentDetails_(
+      responsiblePerson,
+      brand,
+      capacity,
+      refillDate,
+      expirationDate,
+      notes,
+      Boolean(payload.layoutFile)
+    );
 
     if (DB.find("APAR_EQUIPMENT", "equipment_no", equipmentNo).length) {
       throw err_("DUPLICATE", "equipment_no already exists");
     }
 
+    var uploadedLayout = payload.layoutFile
+      ? aparStoreLayoutFile_(payload.layoutFile, equipmentNo)
+      : null;
     var now = new Date().toISOString();
     var record = {
       equipment_id: "APE-" + Utilities.getUuid(),
@@ -153,18 +229,51 @@ var APARAPI = {
       expiration_date: expirationDate,
       actual_location: actualLocation,
       notes: notes,
+      layout_file_id: uploadedLayout ? uploadedLayout.fileId : "",
+      layout_file_name: uploadedLayout ? uploadedLayout.fileName : "",
+      layout_mime_type: uploadedLayout ? uploadedLayout.mimeType : "",
       last_inspection_date: "",
       is_active: true,
       created_at: now,
       updated_at: now
     };
-    DB.add("APAR_EQUIPMENT", record);
+    try {
+      DB.add("APAR_EQUIPMENT", record);
+    } catch (error) {
+      if (uploadedLayout) {
+        aparTrashLayoutFile_(uploadedLayout.fileId);
+      }
+      throw error;
+    }
     Audit.write(user.user_id, "APAR_EQUIPMENT", "CREATE", record.equipment_id, {
       equipment_no: equipmentNo,
-      actual_location: actualLocation
+      actual_location: actualLocation,
+      layout_file_name: record.layout_file_name
     });
 
-    return record;
+    var response = Object.assign({}, record);
+    delete response.layout_file_id;
+    return response;
+  },
+
+  getLayout: function (payload) {
+    aparEnsureSchemas_();
+    payload = payload || {};
+    var equipmentId = String(payload.equipment_id || "").trim();
+    if (!equipmentId) throw err_("VALIDATION", "equipment_id is required");
+
+    var matches = DB.find("APAR_EQUIPMENT", "equipment_id", equipmentId);
+    if (matches.length !== 1) throw err_("NOT_FOUND", "APAR equipment was not found");
+    var fileId = String(matches[0].layout_file_id || "");
+    if (!fileId) throw err_("NOT_FOUND", "No layout file is attached to this APAR");
+
+    var file = DriveApp.getFileById(fileId);
+    var mimeType = String(matches[0].layout_mime_type || file.getMimeType());
+    return {
+      fileName: String(matches[0].layout_file_name || file.getName()),
+      mimeType: mimeType,
+      fileData: Utilities.base64Encode(file.getBlob().getBytes())
+    };
   },
 
   importLayoutInventory: function (user) {
@@ -546,6 +655,10 @@ var APARAPI = {
 
     var existing = matches[0];
     var now = new Date().toISOString();
+    var previousEvidenceFileId = String(existing && existing.evidence_file_id || "");
+    var uploadedEvidence = payload.evidencePhoto
+      ? aparStoreInspectionPhoto_(payload.evidencePhoto, equipmentMatches[0].equipment_no, actualDate)
+      : null;
     var record = {
       schedule_id: existing ? existing.schedule_id : "APS-" + Utilities.getUuid(),
       equipment_id: equipmentId,
@@ -556,14 +669,31 @@ var APARAPI = {
       schedule_notes: existing ? existing.schedule_notes : "",
       condition_status: conditionStatus,
       actual_notes: actualNotes,
+      evidence_file_id: uploadedEvidence
+        ? uploadedEvidence.fileId
+        : previousEvidenceFileId,
+      evidence_file_name: uploadedEvidence
+        ? uploadedEvidence.fileName
+        : String(existing && existing.evidence_file_name || ""),
+      evidence_mime_type: uploadedEvidence
+        ? uploadedEvidence.mimeType
+        : String(existing && existing.evidence_mime_type || ""),
       created_at: existing ? existing.created_at : now,
       updated_at: now
     };
 
-    if (existing) {
-      DB.update("APAR_SCHEDULES", "schedule_id", existing.schedule_id, record);
-    } else {
-      DB.add("APAR_SCHEDULES", record);
+    try {
+      if (existing) {
+        DB.update("APAR_SCHEDULES", "schedule_id", existing.schedule_id, record);
+      } else {
+        DB.add("APAR_SCHEDULES", record);
+      }
+    } catch (error) {
+      if (uploadedEvidence) aparTrashInspectionPhoto_(uploadedEvidence.fileId);
+      throw error;
+    }
+    if (uploadedEvidence && previousEvidenceFileId) {
+      aparTrashInspectionPhoto_(previousEvidenceFileId);
     }
 
     var equipment = equipmentMatches[0];
@@ -576,13 +706,17 @@ var APARAPI = {
       equipment_id: equipmentId,
       planned_date: plannedDate,
       actual_date: actualDate,
-      condition_status: conditionStatus
+      condition_status: conditionStatus,
+      evidence_file_name: record.evidence_file_name
     });
 
-    return Object.assign({}, record, {
+    var response = Object.assign({}, record, {
       equipment_no: String(equipment.equipment_no || ""),
-      equipment_name: String(equipment.equipment_name || "")
+      equipment_name: String(equipment.equipment_name || ""),
+      has_evidence: Boolean(record.evidence_file_id)
     });
+    delete response.evidence_file_id;
+    return response;
   }
 };
 
@@ -604,6 +738,180 @@ function aparValidateEquipmentFields_(equipmentNo, equipmentName, responsiblePer
   }
   if (notes.length > 2000) {
     throw err_("VALIDATION", "notes must be 2000 characters or fewer");
+  }
+}
+
+function aparValidateRequiredEquipmentDetails_(responsiblePerson, brand, capacity, refillDate, expirationDate, notes, hasLayoutFile) {
+  if (!responsiblePerson) throw err_("VALIDATION", "responsible_person is required");
+  if (!brand) throw err_("VALIDATION", "brand is required");
+  if (!capacity) throw err_("VALIDATION", "capacity is required");
+  if (!refillDate) throw err_("VALIDATION", "refill_date is required");
+  if (!expirationDate) throw err_("VALIDATION", "expiration_date is required");
+  if (!notes) throw err_("VALIDATION", "notes is required");
+  if (!hasLayoutFile) throw err_("VALIDATION", "layoutFile is required");
+}
+
+function aparStoreLayoutFile_(layoutFile, equipmentNo) {
+  if (!layoutFile || typeof layoutFile !== "object") {
+    throw err_("VALIDATION", "layoutFile must be a file object");
+  }
+
+  var originalName = String(layoutFile.name || "").split(/[\\/]/).pop().trim();
+  var extensionMatch = originalName.match(/\.([a-z0-9]+)$/i);
+  var extension = extensionMatch ? extensionMatch[1].toLowerCase() : "";
+  var mimeType = APAR_LAYOUT_MIME_TYPES[extension];
+  var claimedMimeType = String(layoutFile.mimeType || "").trim();
+  if (!mimeType || (claimedMimeType && claimedMimeType !== mimeType)) {
+    throw err_("VALIDATION", "Layout file must be PDF, JPG, PNG, or WebP");
+  }
+
+  var encoded = String(layoutFile.data || "");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) ||
+      encoded.length > Math.ceil(APAR_LAYOUT_MAX_BYTES / 3) * 4 + 4) {
+    throw err_("VALIDATION", "Layout file must be smaller than 8 MB");
+  }
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(encoded);
+  } catch (error) {
+    throw err_("VALIDATION", "Layout file data is not valid base64");
+  }
+  if (!bytes.length || bytes.length > APAR_LAYOUT_MAX_BYTES) {
+    throw err_("VALIDATION", "Layout file must be smaller than 8 MB");
+  }
+  aparValidateLayoutBytes_(bytes, mimeType);
+
+  var properties = PropertiesService.getScriptProperties();
+  var folderId = properties.getProperty(APAR_LAYOUT_FOLDER_PROPERTY);
+  var folder;
+  if (folderId) {
+    folder = DriveApp.getFolderById(folderId);
+  } else {
+    folder = DriveApp.createFolder("HSE APAR Layout Files");
+    properties.setProperty(APAR_LAYOUT_FOLDER_PROPERTY, folder.getId());
+  }
+
+  var safeEquipmentNo = String(equipmentNo || "").replace(/[^\w.-]/g, "_").slice(0, 60);
+  var safeOriginalName = originalName.replace(/[^\w.-]/g, "_").slice(0, 100);
+  var fileName = "APAR-layout-" + safeEquipmentNo + "-" +
+    Utilities.getUuid() + "-" + safeOriginalName;
+  var file = folder.createFile(Utilities.newBlob(bytes, mimeType, fileName));
+  return {
+    fileId: file.getId(),
+    fileName: originalName,
+    mimeType: mimeType
+  };
+}
+
+function aparStoreInspectionPhoto_(photo, equipmentNo, inspectionDate) {
+  if (!photo || typeof photo !== "object") {
+    throw err_("VALIDATION", "evidencePhoto must be a file object");
+  }
+
+  var mimeType = String(photo.mimeType || "").trim();
+  if (APAR_INSPECTION_PHOTO_MIME_TYPES.indexOf(mimeType) < 0) {
+    throw err_("VALIDATION", "Inspection evidence must be JPEG, PNG, or WebP");
+  }
+
+  var encoded = String(photo.data || "");
+  var maxEncodedLength = Math.ceil(APAR_INSPECTION_PHOTO_MAX_BYTES / 3) * 4 + 4;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length > maxEncodedLength) {
+    throw err_("VALIDATION", "Inspection photo must be smaller than 700 KB");
+  }
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(encoded);
+  } catch (error) {
+    throw err_("VALIDATION", "Inspection photo data is not valid base64");
+  }
+  if (!bytes.length || bytes.length > APAR_INSPECTION_PHOTO_MAX_BYTES) {
+    throw err_("VALIDATION", "Inspection photo must be smaller than 700 KB");
+  }
+  aparValidateInspectionPhotoBytes_(bytes, mimeType);
+
+  var properties = PropertiesService.getScriptProperties();
+  var folderId = properties.getProperty(APAR_INSPECTION_PHOTO_FOLDER_PROPERTY);
+  var folder;
+  if (folderId) {
+    folder = DriveApp.getFolderById(folderId);
+  } else {
+    folder = DriveApp.createFolder("HSE APAR Inspection Photos");
+    properties.setProperty(APAR_INSPECTION_PHOTO_FOLDER_PROPERTY, folder.getId());
+  }
+
+  var originalName = String(photo.name || "inspection-photo").split(/[\\/]/).pop().slice(0, 100);
+  var safeEquipmentNo = String(equipmentNo || "").replace(/[^\w.-]/g, "_").slice(0, 60);
+  var safeOriginalName = originalName.replace(/[^\w.-]/g, "_");
+  var fileName = "APAR-inspection-" + safeEquipmentNo + "-" + inspectionDate + "-" +
+    Utilities.getUuid() + "-" + safeOriginalName;
+  var file = folder.createFile(Utilities.newBlob(bytes, mimeType, fileName));
+  return {
+    fileId: file.getId(),
+    fileName: originalName,
+    mimeType: mimeType
+  };
+}
+
+function aparValidateInspectionPhotoBytes_(bytes, mimeType) {
+  var valid = false;
+  if (mimeType === "image/jpeg") {
+    valid = bytes.length >= 3 &&
+      (bytes[0] & 255) === 255 &&
+      (bytes[1] & 255) === 216 &&
+      (bytes[2] & 255) === 255;
+  } else if (mimeType === "image/png") {
+    var pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+    valid = bytes.length >= pngSignature.length &&
+      pngSignature.every(function (value, index) {
+        return (bytes[index] & 255) === value;
+      });
+  } else if (mimeType === "image/webp") {
+    var header = Utilities.newBlob(bytes.slice(0, 12)).getDataAsString();
+    valid = header.slice(0, 4) === "RIFF" && header.slice(8, 12) === "WEBP";
+  }
+  if (!valid) {
+    throw err_("VALIDATION", "Inspection photo contents do not match the selected image type");
+  }
+}
+
+function aparTrashInspectionPhoto_(fileId) {
+  try {
+    DriveApp.getFileById(fileId).setTrashed(true);
+  } catch (cleanupError) {
+    console.error("Could not clean up an APAR inspection photo:", cleanupError);
+  }
+}
+
+function aparValidateLayoutBytes_(bytes, mimeType) {
+  var valid = false;
+  if (mimeType === "application/pdf") {
+    valid = bytes.length >= 5 &&
+      Utilities.newBlob(bytes.slice(0, 5)).getDataAsString() === "%PDF-";
+  } else if (mimeType === "image/jpeg") {
+    valid = bytes.length >= 3 &&
+      (bytes[0] & 255) === 255 &&
+      (bytes[1] & 255) === 216 &&
+      (bytes[2] & 255) === 255;
+  } else if (mimeType === "image/png") {
+    var pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+    valid = bytes.length >= pngSignature.length &&
+      pngSignature.every(function (value, index) {
+        return (bytes[index] & 255) === value;
+      });
+  } else if (mimeType === "image/webp") {
+    var header = Utilities.newBlob(bytes.slice(0, 12)).getDataAsString();
+    valid = header.slice(0, 4) === "RIFF" && header.slice(8, 12) === "WEBP";
+  }
+  if (!valid) throw err_("VALIDATION", "Layout file contents do not match its file type");
+}
+
+function aparTrashLayoutFile_(fileId) {
+  try {
+    DriveApp.getFileById(fileId).setTrashed(true);
+  } catch (cleanupError) {
+    console.error("Could not clean up an incomplete APAR layout upload:", cleanupError);
   }
 }
 
@@ -651,7 +959,10 @@ function aparEnsureSchemas_() {
       "updated_at",
       "responsible_person",
       "refill_date",
-      "expiration_date"
+      "expiration_date",
+      "layout_file_id",
+      "layout_file_name",
+      "layout_mime_type"
     ],
     APAR_SCHEDULES: [
       "schedule_id",
@@ -664,7 +975,10 @@ function aparEnsureSchemas_() {
       "actual_notes",
       "created_at",
       "updated_at",
-      "condition_status"
+      "condition_status",
+      "evidence_file_id",
+      "evidence_file_name",
+      "evidence_mime_type"
     ]
   };
 
@@ -673,9 +987,12 @@ function aparEnsureSchemas_() {
     var existing = HSE.SCHEMA[table];
     if (existing && existing.join("|") !== schemas[table].join("|")) {
       var isLegacyEquipmentSchema = table === "APAR_EQUIPMENT" &&
-        existing.join("|") === schemas[table].slice(0, 11).join("|");
+        (
+          existing.join("|") === schemas[table].slice(0, 11).join("|") ||
+          existing.join("|") === schemas[table].slice(0, 14).join("|")
+        );
       var isLegacyScheduleSchema = table === "APAR_SCHEDULES" &&
-        existing.join("|") === schemas[table].slice(0, 10).join("|");
+        (existing.length === 0 || aparIsHeaderPrefix_(existing, schemas[table]));
       if (!isLegacyEquipmentSchema && !isLegacyScheduleSchema) {
         throw err_("SCHEMA", "Header definition mismatch: " + table);
       }
@@ -694,10 +1011,16 @@ function aparEnsureEquipmentHeaders_(headers) {
     : [];
   var legacyHeaders = headers.slice(0, 11);
   if (existingHeaders.join("|") === headers.join("|")) return;
+  var previousHeaders = headers.slice(0, 14);
+  if (existingHeaders.join("|") === previousHeaders.join("|")) {
+    sheet.getRange(1, previousHeaders.length + 1, 1, headers.length - previousHeaders.length)
+      .setValues([headers.slice(previousHeaders.length)]);
+    return;
+  }
   if (existingHeaders.join("|") !== legacyHeaders.join("|")) {
     throw err_(
       "SCHEMA",
-      "APAR_EQUIPMENT header mismatch. Keep the existing 11 columns and append responsible_person, refill_date, expiration_date."
+      "APAR_EQUIPMENT header mismatch. Keep the existing APAR columns and append supported layout file fields."
     );
   }
   sheet.getRange(1, legacyHeaders.length + 1, 1, headers.length - legacyHeaders.length)
@@ -710,16 +1033,29 @@ function aparEnsureScheduleHeaders_(headers) {
   var existingHeaders = lastColumn
     ? sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(String)
     : [];
-  var legacyHeaders = headers.slice(0, 10);
-  if (existingHeaders.join("|") === headers.join("|")) return;
-  if (existingHeaders.join("|") !== legacyHeaders.join("|")) {
+  if (!existingHeaders.length) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    return;
+  }
+  if (!aparIsHeaderPrefix_(existingHeaders, headers)) {
     throw err_(
       "SCHEMA",
-      "APAR_SCHEDULES header mismatch. Keep the existing 10 columns and append condition_status after updated_at."
+      "APAR_SCHEDULES header mismatch. Keep existing columns in order and append supported evidence columns."
     );
   }
-  sheet.getRange(1, legacyHeaders.length + 1, 1, 1)
-    .setValues([[headers[headers.length - 1]]]);
+  if (existingHeaders.length < headers.length) {
+    sheet.getRange(1, existingHeaders.length + 1, 1, headers.length - existingHeaders.length)
+      .setValues([headers.slice(existingHeaders.length)]);
+  }
+}
+
+function aparIsHeaderPrefix_(existing, expected) {
+  return Array.isArray(existing) &&
+    existing.length > 0 &&
+    existing.length <= expected.length &&
+    existing.every(function (header, index) {
+      return String(header) === expected[index];
+    });
 }
 
 function aparValidateDate_(value, fieldName) {

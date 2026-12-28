@@ -13,6 +13,8 @@ export default function Header({ user, page, onMenuClick }) {
       ? "Master Data"
       : page === "audit"
       ? "Audit Logs"
+      : page === "auditDocuments"
+      ? "Audit Document"
       : page === "settings"
       ? "Settings"
       : MODULE_CONFIG[page]?.title || "HSE V2";

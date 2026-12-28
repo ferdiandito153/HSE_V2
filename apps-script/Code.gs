@@ -17,11 +17,20 @@ function doPost(e) {
     if (action === "external.hse.report") {
       return out_({ success: true, data: ExternalAPI.submitHseReport(payload) });
     }
+    if (action === "external.hse.report.options") {
+      return out_({ success: true, data: ExternalAPI.hseReportOptions() });
+    }
     if (action === "external.safety.inspection") {
       return out_({ success: true, data: ExternalAPI.submitSafetyInspection(payload) });
     }
+    if (action === "external.safety.inspection.options") {
+      return out_({ success: true, data: ExternalAPI.safetyInspectionOptions() });
+    }
     if (action === "external.apar.report") {
       return out_({ success: true, data: ExternalAPI.submitAparReport(payload) });
+    }
+    if (action === "external.apar.options") {
+      return out_({ success: true, data: ExternalAPI.aparOptions() });
     }
     if (action === "external.jsa") {
       return out_({ success: true, data: ExternalAPI.submitJsa(payload) });
@@ -32,11 +41,25 @@ function doPost(e) {
       return out_({ success: true, data: Auth.logout(token, logoutUser) });
     }
 
+    if (action === "apar.inspection.photo") {
+      var photoUser = Auth.require(token);
+      Access.check(photoUser, "apar.list");
+      return out_({ success: true, data: APARAPI.getInspectionPhoto(payload, photoUser) });
+    }
+
     var user = Auth.require(token);
     Access.check(user, action);
 
     if (action === "riksa.schedule.list") {
       return out_({ success: true, data: RiksaUjiAPI.list() });
+    }
+
+    if (action === "riksa.equipment.list") {
+      return out_({ success: true, data: RiksaUjiAPI.listEquipment() });
+    }
+
+    if (action === "riksa.equipment.create") {
+      return out_({ success: true, data: RiksaUjiAPI.createEquipment(payload, user) });
     }
 
     if (action === "riksa.actual.save") {
@@ -49,6 +72,10 @@ function doPost(e) {
 
     if (action === "apar.equipment.create") {
       return out_({ success: true, data: APARAPI.createEquipment(payload, user) });
+    }
+
+    if (action === "apar.layout.get") {
+      return out_({ success: true, data: APARAPI.getLayout(payload) });
     }
 
     if (action === "apar.inventory.import") {
@@ -109,6 +136,18 @@ function doPost(e) {
 
     if (action === "hiradc.document.upload") {
       return out_({ success: true, data: HIRADCUploadAPI.upload(payload, user) });
+    }
+
+    if (action === "audit.documents.list") {
+      return out_({ success: true, data: AuditDocumentAPI.list() });
+    }
+
+    if (action === "audit.document.get") {
+      return out_({ success: true, data: AuditDocumentAPI.get(payload) });
+    }
+
+    if (action === "audit.document.upload") {
+      return out_({ success: true, data: AuditDocumentAPI.upload(payload, user) });
     }
 
     if (action === "jsa.list") {

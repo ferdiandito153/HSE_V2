@@ -2,6 +2,74 @@ var HSE = typeof HSE === "undefined" ? { SCHEMA: {} } : HSE;
 HSE.SCHEMA = HSE.SCHEMA || {};
 
 var RiksaUjiAPI = {
+  listEquipment: function () {
+    riksaUjiEnsureSchemas_();
+    return DB.all("RIKSA_UJI_EQUIPMENT")
+      .filter(function (equipment) {
+        return equipment.is_active !== false &&
+          String(equipment.is_active).toLowerCase() !== "false" &&
+          String(equipment.is_active) !== "0";
+      })
+      .map(riksaUjiDecodeEquipment_);
+  },
+
+  createEquipment: function (payload, user) {
+    riksaUjiEnsureSchemas_();
+    if (!user || ["ADMIN", "HSE"].indexOf(String(user.role)) < 0) {
+      throw err_("FORBIDDEN", "Only HSE or an admin can add Riksa Uji equipment");
+    }
+    payload = payload || {};
+
+    var equipmentNo = String(payload.equipment_no || "").trim();
+    var equipmentName = String(payload.equipment_name || "").trim();
+    var brand = String(payload.brand || "").trim();
+    var validity = String(payload.validity || "").trim();
+    var capacity = String(payload.capacity || "").trim();
+    var location = String(payload.actual_location || "").trim();
+    var lastTest = String(payload.last_inspection_date || "").trim();
+
+    if (!equipmentNo || !equipmentName || !location) {
+      throw err_("VALIDATION", "equipment_no, equipment_name, and actual_location are required");
+    }
+    if (
+      equipmentNo.length > 100 ||
+      equipmentName.length > 200 ||
+      brand.length > 150 ||
+      validity.length > 100 ||
+      capacity.length > 100 ||
+      location.length > 200
+    ) {
+      throw err_("VALIDATION", "One or more equipment fields exceed the maximum length");
+    }
+    if (DB.find("RIKSA_UJI_EQUIPMENT", "equipment_no", equipmentNo).length) {
+      throw err_("DUPLICATE", "Equipment number already exists");
+    }
+    if (lastTest) {
+      riksaUjiValidateDate_(lastTest, "last_inspection_date");
+    }
+
+    var now = new Date().toISOString();
+    var record = {
+      equipment_id: "RUE-" + Utilities.getUuid(),
+      equipment_no: equipmentNo,
+      equipment_name: equipmentName,
+      brand: brand,
+      capacity: capacity,
+      actual_location: location,
+      notes: validity ? "Masa berlaku: " + validity : "",
+      last_inspection_date: lastTest,
+      is_active: true,
+      created_at: now,
+      updated_at: now
+    };
+    DB.add("RIKSA_UJI_EQUIPMENT", record);
+    Audit.write(user.user_id, "RIKSA_UJI", "EQUIPMENT_CREATE", record.equipment_id, {
+      equipment_no: equipmentNo,
+      equipment_name: equipmentName
+    });
+    return riksaUjiDecodeEquipment_(record);
+  },
+
   list: function () {
     riksaUjiEnsureSchemas_();
 
@@ -41,7 +109,10 @@ var RiksaUjiAPI = {
     var equipmentNo = String(payload.equipment_no || "").trim();
     var year = Number(payload.schedule_year);
     var plannedDate = riksaUjiValidateDate_(payload.planned_date, "planned_date");
-    var actualDate = riksaUjiValidateDate_(payload.actual_date, "actual_date");
+    var actualDateInput = String(payload.actual_date || "").trim();
+    var actualDate = actualDateInput
+      ? riksaUjiValidateDate_(actualDateInput, "actual_date")
+      : "";
     var actualNotes = String(payload.actual_notes || "").trim();
 
     if (!equipmentNo) {
@@ -80,7 +151,7 @@ var RiksaUjiAPI = {
       schedule_year: year,
       planned_date: plannedDate,
       actual_date: actualDate,
-      status: "COMPLETED",
+      status: actualDate ? "COMPLETED" : "PLANNED",
       schedule_notes: schedule ? schedule.schedule_notes : "",
       actual_notes: actualNotes,
       created_at: schedule ? schedule.created_at : now,
@@ -93,7 +164,7 @@ var RiksaUjiAPI = {
       DB.add("RIKSA_UJI_SCHEDULES", record);
     }
 
-    Audit.write(user.user_id, "RIKSA_UJI", "ACTUAL_UPDATE", record.schedule_id, {
+    Audit.write(user.user_id, "RIKSA_UJI", actualDate ? "ACTUAL_UPDATE" : "PLAN_CREATE", record.schedule_id, {
       equipment_no: equipmentNo,
       planned_date: plannedDate,
       actual_date: actualDate
@@ -104,6 +175,21 @@ var RiksaUjiAPI = {
     return record;
   }
 };
+
+function riksaUjiDecodeEquipment_(equipment) {
+  var notes = String(equipment.notes || "");
+  var validityMatch = notes.match(/(?:^|\|\s*)Masa berlaku:\s*([^|]+)/i);
+  return {
+    id: String(equipment.equipment_no || ""),
+    equipment: String(equipment.equipment_name || ""),
+    brand: String(equipment.brand || ""),
+    validity: validityMatch ? validityMatch[1].trim() : "",
+    capacity: String(equipment.capacity || ""),
+    location: String(equipment.actual_location || ""),
+    lastTest: riksaUjiDateOnly_(equipment.last_inspection_date),
+    equipment_id: String(equipment.equipment_id || "")
+  };
+}
 
 function riksaUjiEnsureSchemas_() {
   if (typeof HSE === "undefined" || !HSE.SCHEMA) {

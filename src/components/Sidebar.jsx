@@ -10,6 +10,7 @@ import {
   Flame,
   Gauge,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Settings,
   ShieldAlert,
@@ -23,6 +24,7 @@ import { canAccessPage } from "../utils/permissions";
 
 const ICONS = {
   LayoutDashboard,
+  ListChecks,
   BookOpenCheck,
   FileText,
   FileCheck2,
@@ -113,16 +115,6 @@ export default function Sidebar({
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">
-              <BookOpenCheck size={18} />
-            </div>
-            <b>Need assistance?</b>
-            <p>
-              Hubungi administrator sistem jika membutuhkan bantuan.
-            </p>
-          </div>
-
           <div className="profile">
             <div className="avatar">
               {getInitials(user?.full_name || user?.username)}

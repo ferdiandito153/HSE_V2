@@ -1,4 +1,4 @@
-﻿import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -13,6 +13,12 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../api";
+import {
+  SIKA_JSA_CONTROLS,
+  SIKA_JSA_HAZARDS,
+  SIKA_JSA_PPE,
+  SIKA_JSA_WORK_TYPES,
+} from "../utils/jobSafetyOptions";
 
 const WORK_TYPES = [
   "Kerja panas",
@@ -66,6 +72,41 @@ const SIKA_REQUIREMENTS = [
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
+function emptySikaJsa() {
+  return {
+    jsaNumber: "",
+    jobStart: `${TODAY}T08:00`,
+    jobEnd: `${TODAY}T17:00`,
+    workTypes: [],
+    otherWorkType: "",
+    hazards: [],
+    otherHazard: "",
+    ppe: [],
+    otherPpe: "",
+    requirements: [],
+    otherRequirement: "",
+    gasMeasurement: { oxygen: "", lel: "", h2s: "", co: "", officer: "", time: "" },
+    emergency: { contact: "", assemblyPoint: "", notes: "" },
+    workerDetails: [{ name: "", position: "", idNumber: "" }],
+    approvals: {
+      vendor: { name: "", position: "", dateTime: "" },
+      processOwner: { name: "", position: "", dateTime: "" },
+      hse: { name: "", position: "", dateTime: "" },
+    },
+    dailyValidations: [],
+    stoppage: { reason: "", dateTime: "", stoppedBy: "" },
+    completion: {
+      completed: false,
+      continuedWithNewPermit: false,
+      areaClean: false,
+      equipmentRemoved: false,
+      dateTime: "",
+      reportedBy: "",
+      approvedBy: "",
+    },
+  };
+}
+
 function emptyJsa() {
   return {
     jobName: "",
@@ -75,7 +116,8 @@ function emptyJsa() {
     jobDate: TODAY,
     location: "",
     otherWorkType: "",
-    steps: [{ stage: "", hazard: "", control: "", responsible: "" }],
+    steps: [],
+    sika: emptySikaJsa(),
     signoffs: {
       personInCharge: "",
       supervisor: "",
@@ -85,21 +127,130 @@ function emptyJsa() {
   };
 }
 
+function legacyWorkType(type) {
+  const types = {
+    "Kerja panas (hot work)": "Kerja panas",
+    "Kerja dingin (cold work)": "Kerja dingin",
+    "Galian (excavation)": "Galian",
+    "Ruang terbatas (confined space)": "Ruang terbatas",
+    "Instalasi listrik / mesin": "Instalasi listrik atau mesin",
+    "Bekerja di ketinggian": "Bekerja di ketinggian",
+    "Pengangkatan (lifting)": "Lain-lain",
+  };
+  return types[type] || "";
+}
+
+function sikaJsaFromLegacy(jsa) {
+  const sika = emptySikaJsa();
+  const workers = (jsa.workers || []).slice(0, 8);
+  const jobDate = jsa.jobDate || TODAY;
+  sika.jobStart = `${jobDate}T08:00`;
+  sika.jobEnd = `${jobDate}T17:00`;
+  const sikaTypes = {
+    "Kerja panas": "Kerja panas (hot work)",
+    "Kerja dingin": "Kerja dingin (cold work)",
+    Galian: "Galian (excavation)",
+    "Ruang terbatas": "Ruang terbatas (confined space)",
+    "Instalasi listrik atau mesin": "Instalasi listrik / mesin",
+    "Bekerja di ketinggian": "Bekerja di ketinggian",
+  };
+  sika.workTypes = (jsa.workTypes || []).map((type) => sikaTypes[type]).filter(Boolean);
+  sika.otherWorkType = jsa.otherWorkType || ((jsa.workTypes || []).includes("Lain-lain") ? "Lain-lain" : "");
+  sika.otherHazard = (jsa.steps || []).map((step) => step.hazard).filter(Boolean).join("; ");
+  sika.workerDetails = workers.map((name) => ({ name, position: "", idNumber: "" }));
+  sika.approvals.vendor.name = jsa.signoffs?.personInCharge || "";
+  sika.approvals.vendor.position = jsa.signoffs?.positions?.personInCharge || "";
+  sika.approvals.processOwner.name = jsa.signoffs?.processOwner || "";
+  sika.approvals.processOwner.position = jsa.signoffs?.positions?.processOwner || "";
+  sika.approvals.hse.name = jsa.signoffs?.supervisor || "";
+  sika.approvals.hse.position = jsa.signoffs?.positions?.supervisor || "";
+  return sika;
+}
+
+function sikaJsaDraft(jsa) {
+  const defaults = emptySikaJsa();
+  const legacy = sikaJsaFromLegacy(jsa);
+  const saved = jsa.sika || {};
+  return {
+    ...legacy,
+    ...saved,
+    gasMeasurement: { ...defaults.gasMeasurement, ...saved.gasMeasurement },
+    emergency: { ...defaults.emergency, ...saved.emergency },
+    workerDetails: saved.workerDetails?.length ? saved.workerDetails : legacy.workerDetails,
+    approvals: {
+      vendor: { ...defaults.approvals.vendor, ...saved.approvals?.vendor },
+      processOwner: { ...defaults.approvals.processOwner, ...saved.approvals?.processOwner },
+      hse: { ...defaults.approvals.hse, ...saved.approvals?.hse },
+    },
+    dailyValidations: saved.dailyValidations || [],
+    stoppage: { ...defaults.stoppage, ...saved.stoppage },
+    completion: { ...defaults.completion, ...saved.completion },
+  };
+}
+
+function getJsaPayload(form) {
+  const workerDetails = form.sika?.workerDetails || [];
+  const workTypes = [...new Set((form.sika?.workTypes || []).map(legacyWorkType).filter(Boolean))];
+  if (!workTypes.length && form.sika?.otherWorkType) workTypes.push("Lain-lain");
+  const jobDate = String(form.sika?.jobStart || form.jobDate || "").slice(0, 10);
+  return {
+    ...form,
+    jobDate,
+    workers: workerDetails.map((worker) => worker.name).filter(Boolean),
+    workTypes,
+    otherWorkType: form.sika?.otherWorkType || "",
+    signoffs: {
+      ...form.signoffs,
+      personInCharge: form.sika?.approvals?.vendor?.name || "",
+      processOwner: form.sika?.approvals?.processOwner?.name || "",
+      supervisor: form.sika?.approvals?.hse?.name || "",
+      positions: {
+        ...form.signoffs?.positions,
+        personInCharge: form.sika?.approvals?.vendor?.position || "",
+        processOwner: form.sika?.approvals?.processOwner?.position || "",
+        supervisor: form.sika?.approvals?.hse?.position || "",
+      },
+    },
+  };
+}
+
 function getPermitDraft(jsa, user) {
+  const sika = jsa.sika || {};
+  const permitHazardMap = {
+    "Pengangkatan beban": "Pengangkatan",
+    "Bahaya jatuh": "Bahaya jatuh",
+    "Kekurangan oksigen": "Kekurangan oksigen",
+    "Bahaya terjepit": "Bahaya terjepit",
+    "Peralatan bergerak": "Peralatan bergerak",
+    "Perancah": "Perancah",
+  };
+  const permitRequirementMap = {
+    "APAR (pemadam api)": "Pemadam Api",
+    "Alat Kerja Layak Pakai": "Kelengkapan dan kesiapan alat kerja",
+    "Scaffolding Diperiksa": "Scaffolding",
+    "Pembatas dan Rambu": "Pembatas",
+    "Alat Bantu Pernapasan": "Alat bantu pernafasan",
+    "Pembilasan Dengan Air": "Pembilasan dengan air",
+    "Inert Purging": "Inert purging",
+  };
+  const mappedHazards = (sika.hazards || []).map((item) => permitHazardMap[item] || item).filter((item) => SIKA_HAZARDS.includes(item));
+  const unmappedHazards = (sika.hazards || []).map((item) => permitHazardMap[item] || item).filter((item) => !SIKA_HAZARDS.includes(item));
+  const mappedRequirements = (sika.requirements || []).map((item) => permitRequirementMap[item] || item).filter((item) => SIKA_REQUIREMENTS.includes(item));
+  if ((sika.ppe || []).length && !mappedRequirements.includes("APD")) mappedRequirements.push("APD");
   return {
     jobName: jsa.jobName || "",
     company: jsa.company || "",
     location: jsa.location || "",
     description: jsa.jobName || "",
-    startDate: jsa.jobDate || TODAY,
-    endDate: jsa.jobDate || TODAY,
+    startDate: sika.jobStart?.slice(0, 10) || jsa.jobDate || TODAY,
+    endDate: sika.jobEnd?.slice(0, 10) || jsa.jobDate || TODAY,
     workTypes: [...(jsa.workTypes || [])],
-    otherWorkType: jsa.otherWorkType || "",
+    otherWorkType: sika.otherWorkType || ((sika.workTypes || []).includes("Pengangkatan (lifting)") ? "Pengangkatan (lifting)" : jsa.otherWorkType || ""),
     workers: [...(jsa.workers || [])],
-    hazards: [],
-    otherHazard: (jsa.steps || []).map((step) => step.hazard).filter(Boolean).join("; "),
-    requirements: ["Job Safety Analysis", "APD"],
-    otherRequirement: "",
+    hazards: mappedHazards,
+    otherHazard: [sika.otherHazard, ...unmappedHazards, ...(jsa.steps || []).map((step) => step.hazard)].filter(Boolean).join("; "),
+    requirements: mappedRequirements.length ? mappedRequirements : ["Job Safety Analysis", "APD"],
+    otherRequirement: sika.otherRequirement || "",
     supervision: "",
     restriction: "",
     applicantName: jsa.signoffs?.personInCharge || user?.full_name || user?.username || "",
@@ -113,6 +264,12 @@ function formatDate(value) {
   if (!value) return "—";
   const [year, month, day] = String(value).slice(0, 10).split("-");
   return `${day}/${month}/${year}`;
+}
+
+function formatDateTime(value) {
+  if (!value) return "";
+  const [date, time] = String(value).split("T");
+  return `${formatDate(date)}${time ? ` ${time}` : ""}`;
 }
 
 function statusLabel(status) {
@@ -189,68 +346,229 @@ function DocumentHeader({ title, formNo, revision, page, formDate = "" }) {
 }
 
 function PrintJsa({ record }) {
-  const jsa = record.jsa;
-  const workers = jsa.workers || [];
-  const workerRows = Math.max(workers.length, 3);
-  const signatures = [
-    ["Penanggung jawab Pekerjaan", "Person in Charge of Work", jsa.signoffs?.personInCharge, jsa.signoffs?.positions?.personInCharge],
-    ["Pengawas Pekerjaan", "Supervisor", jsa.signoffs?.supervisor, jsa.signoffs?.positions?.supervisor],
-    ["Pemilik Proses SKF", "SKF Process Owner", jsa.signoffs?.processOwner, jsa.signoffs?.positions?.processOwner],
+  const jsa = record.jsa || {};
+  const sika = jsa.sika || sikaJsaFromLegacy(jsa);
+  const gas = sika.gasMeasurement || {};
+  const emergency = sika.emergency || {};
+  const stoppage = sika.stoppage || {};
+  const completion = sika.completion || {};
+  const workerDetails = sika.workerDetails || [];
+  const approvals = [
+    ["Vendor/Mandor", sika.approvals?.vendor],
+    ["Pemilik Proses SKF", sika.approvals?.processOwner],
+    ["HSE SKF", sika.approvals?.hse],
   ];
+  const renderChecks = (options, selected, otherLabel, otherValue) => (
+    <div className="sika-jsa-check-grid">
+      {options.map((option) => (
+        <div key={option}><b>{(selected || []).includes(option) ? "√" : "□"}</b><span>{option}</span></div>
+      ))}
+      {otherLabel && <div><b>{otherValue ? "√" : "□"}</b><span>{otherLabel}: {otherValue || ""}</span></div>}
+    </div>
+  );
 
   return (
-    <article className="jsa-document jsa-one-page">
-      <DocumentHeader title="FORM JSA (JOB SAFETY ANALYSIS)" formNo="HRD/HR/93" revision="0" page="1 dari 1" />
-      <div className="jsa-doc-job-grid">
-        <div className="jsa-doc-job-row">
-          <b>Nama Pekerjaan*</b><span>{jsa.jobName}</span>
-          <b>Nomor JSA</b><span>{record.jsa_no}</span>
-        </div>
-        <div className="jsa-doc-job-row">
-          <b>Jenis Pekerjaan*</b><span>{(jsa.workTypes || []).join(", ")}{jsa.otherWorkType ? `: ${jsa.otherWorkType}` : ""}</span>
-          <b>Nama Perusahaan</b><span>{jsa.company}</span>
-        </div>
-        <div className="jsa-doc-worker-grid">
-          <b style={{ gridRow: `1 / span ${workerRows}` }}>Nama Pekerja*</b>
-          {workers.map((worker, index) => <span key={index} style={{ gridColumn: 2, gridRow: index + 1 }}>{index + 1}. {worker}</span>)}
-          {Array.from({ length: workerRows - workers.length }, (_, index) => (
-            <span key={`worker-empty-${index}`} aria-hidden="true" style={{ gridColumn: 2, gridRow: workers.length + index + 1 }} />
-          ))}
-          <b style={{ gridColumn: 3, gridRow: 1 }}>Tanggal Pekerjaan</b><span style={{ gridColumn: 4, gridRow: 1 }}>{formatDate(jsa.jobDate)}</span>
-          <b style={{ gridColumn: 3, gridRow: 2 }}>Lokasi Pekerjaan</b><span style={{ gridColumn: 4, gridRow: 2 }}>{jsa.location}</span>
-          {Array.from({ length: workerRows - 2 }, (_, index) => (
-            <Fragment key={`job-empty-${index}`}>
-              <span aria-hidden="true" style={{ gridColumn: 3, gridRow: index + 3 }} />
-              <span aria-hidden="true" style={{ gridColumn: 4, gridRow: index + 3 }} />
-            </Fragment>
-          ))}
-        </div>
-      </div>
-      <table className="jsa-doc-table">
-        <thead><tr><th>No.</th><th>Tahapan Pekerjaan<br /><i>Stages of Work</i></th><th>Potensi Bahaya<br /><i>Potential Hazard</i></th><th>Upaya Pengendalian<br /><i>Control Efforts</i></th><th>Penanggung Jawab<br /><i>Responsible Person</i></th></tr></thead>
-        <tbody>
-          {(jsa.steps || []).map((step, index) => (
-            <tr key={index}><td>{index + 1}</td><td>{step.stage}</td><td>{step.hazard}</td><td>{step.control}</td><td>{step.responsible}</td></tr>
-          ))}
-          {!(jsa.steps || []).length && <tr><td colSpan="5">—</td></tr>}
-        </tbody>
-      </table>
-      <div className="jsa-doc-note">
-        <span>* - Kerja panas</span><span>- Ruang terbatas</span>
-        <span>- Kerja dingin</span><span>- Instalasi listrik/Mesin</span>
-        <span>- Galian</span>
-      </div>
-      <div className="jsa-doc-signatures">
-        {signatures.map(([title, translation, name, position]) => (
-          <div key={title}>
-            <b>{title}</b><i>{translation}</i>
-            <span className="jsa-doc-signature-space" />
-            <span>Nama : {name || ""}</span>
-            <span>Jabatan : {position || ""}</span>
+    <>
+      <article className="jsa-document sika-jsa-print-page">
+        <DocumentHeader title="SURAT IZIN KERJA AMAN / PERMIT TO WORK" formNo="HRD/HR/94" revision="3" formDate="21/12/2026" page="1 dari 2" />
+        <section className="sika-jsa-section sika-jsa-work-section">
+          <h3>A. Data Pekerjaan</h3>
+          <div className="sika-jsa-work-grid">
+            <b>Nomor Izin</b><span>{record.permit?.permitNo || ""}</span>
+            <b>Perusahaan/Vendor</b><span>{jsa.company || ""}</span>
+            <b>Nama Pekerjaan</b><span>{jsa.jobName || ""}</span>
+            <b>Jumlah Pekerja</b><span>{workerDetails.filter((worker) => worker.name).length}</span>
+            <b>Lokasi Pekerjaan</b><span>{jsa.location || ""}</span>
+            <b>Nomor JSA</b><span>{sika.jsaNumber || record.jsa_no || ""}</span>
+            <b>Tanggal/Jam Mulai</b><span>{formatDateTime(sika.jobStart)}</span>
+            <b>Tanggal/Jam Selesai</b><span>{formatDateTime(sika.jobEnd)}</span>
           </div>
-        ))}
-      </div>
-    </article>
+        </section>
+        <section className="sika-jsa-section">
+          <h3>B. Jenis Pekerjaan (beri tanda √)</h3>
+          {renderChecks(SIKA_JSA_WORK_TYPES, sika.workTypes, "Lain-lain", sika.otherWorkType)}
+        </section>
+        <section className="sika-jsa-section">
+          <h3>C. Potensi Bahaya</h3>
+          {renderChecks(SIKA_JSA_HAZARDS, sika.hazards, "Lain-lain", sika.otherHazard)}
+        </section>
+        <section className="sika-jsa-section">
+          <h3>D. Alat Pelindung Diri (APD)</h3>
+          {renderChecks(SIKA_JSA_PPE, sika.ppe, "Lain-lain", sika.otherPpe)}
+        </section>
+        <section className="sika-jsa-section">
+          <h3>E. Persyaratan dan Pengendalian</h3>
+          {renderChecks(SIKA_JSA_CONTROLS, sika.requirements, "Lain-lain", sika.otherRequirement)}
+        </section>
+        <section className="sika-jsa-section sika-jsa-gas-section">
+          <h3>F. Pengukuran Gas (wajib untuk ruang terbatas dan kerja panas berisiko)</h3>
+          <div className="sika-jsa-gas-table">
+            <b>Parameter</b><b>O₂ (%)</b><b>LEL (%)</b><b>H₂S (ppm)</b><b>CO (ppm)</b><b>Petugas/Jam</b>
+            <span>Hasil</span><span>{gas.oxygen}</span><span>{gas.lel}</span><span>{gas.h2s}</span><span>{gas.co}</span><span>{[gas.officer, gas.time].filter(Boolean).join(" / ")}</span>
+          </div>
+        </section>
+        <section className="sika-jsa-section sika-jsa-emergency-section">
+          <h3>G. Keadaan Darurat</h3>
+          <div className="sika-jsa-emergency-grid">
+            <b>Kontak darurat</b><span>{emergency.contact || ""}</span>
+            <b>Area Titik Kumpul</b><span>{emergency.assemblyPoint || ""}</span>
+            <b>Catatan HSE</b><span>{emergency.notes || ""}</span>
+          </div>
+        </section>
+      </article>
+
+      <article className="jsa-document sika-jsa-print-page">
+        <DocumentHeader title="SURAT IZIN KERJA AMAN / PERMIT TO WORK" formNo="HRD/HR/94" revision="3" formDate="21/12/2026" page="2 dari 2" />
+        <section className="sika-jsa-section sika-jsa-workers-section">
+          <h3>H. Daftar Pekerja</h3>
+          <table className="sika-jsa-table">
+            <thead><tr><th>No</th><th>Nama</th><th>Jabatan/Keahlian</th><th>No. ID</th><th>Tanda Tangan</th></tr></thead>
+            <tbody>{Array.from({ length: 8 }, (_, index) => {
+              const worker = workerDetails[index] || {};
+              return <tr key={index}><td>{index + 1}</td><td>{worker.name || ""}</td><td>{worker.position || ""}</td><td>{worker.idNumber || ""}</td><td /></tr>;
+            })}</tbody>
+          </table>
+          <p className="sika-jsa-declaration">Saya telah memahami pekerjaan yang akan dilakukan beserta bahaya dan risikonya, akan menjalankan pengendalian yang direkomendasikan, serta memastikan pekerjaan dilaksanakan.</p>
+        </section>
+        <section className="sika-jsa-section sika-jsa-approval-section">
+          <h3>I. Persetujuan Izin Kerja</h3>
+          <div className="sika-jsa-approval-grid">
+            {approvals.map(([role, approval]) => (
+              <div key={role}>
+                <b>{role}</b>
+                <span>Nama: {approval?.name || ""}</span>
+                <span>Jabatan: {approval?.position || ""}</span>
+                <span>Tanggal/Jam: {formatDateTime(approval?.dateTime)}</span>
+                <i>Tanda Tangan</i>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="sika-jsa-section sika-jsa-validation-section">
+          <h3>J. Validasi Harian dan Izin Lembur (maksimal 7 hari)</h3>
+          <table className="sika-jsa-table">
+            <thead><tr><th>Tanggal</th><th>Jam</th><th>Pemberi validasi (nama, TTD)</th><th>Penerima (nama, TTD)</th><th>Lembur s.d. jam</th><th>TTD HSE</th><th>TTD Vendor/Mandor</th></tr></thead>
+            <tbody>{Array.from({ length: 7 }, (_, index) => {
+              const validation = sika.dailyValidations?.[index] || {};
+              return <tr key={index}>
+                <td>{validation.date ? formatDate(validation.date) : ""}</td><td>{validation.time || ""}</td>
+                <td>{validation.validator || ""}</td><td>{validation.recipient || ""}</td>
+                <td>{validation.overtimeUntil || ""}</td><td>{validation.hseSignature || ""}</td><td>{validation.vendorSignature || ""}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </section>
+        <section className="sika-jsa-section sika-jsa-stoppage-section">
+          <h3>K. Penghentian / Pembatalan Izin</h3>
+          <p>Izin otomatis tidak berlaku jika terjadi keadaan darurat, kondisi tidak aman, atau perubahan pekerjaan di luar JSA.</p>
+          <div className="sika-jsa-work-grid">
+            <b>Alasan</b><span>{stoppage.reason || ""}</span>
+            <b>Tanggal/Jam</b><span>{formatDateTime(stoppage.dateTime)}</span>
+            <b>Dihentikan oleh (nama, TTD)</b><span>{stoppage.stoppedBy || ""}</span>
+          </div>
+        </section>
+        <section className="sika-jsa-section sika-jsa-completion-section">
+          <h3>L. Penyelesaian Izin Kerja</h3>
+          <div className="sika-jsa-completion-checks">
+            <span>{completion.completed ? "☑" : "□"} Pekerjaan telah selesai sepenuhnya</span>
+            <span>{completion.continuedWithNewPermit ? "☑" : "□"} Belum selesai, dilanjutkan dengan izin baru</span>
+            <span>{completion.areaClean ? "☑" : "□"} Area bersih dan aman</span>
+            <span>{completion.equipmentRemoved ? "☑" : "□"} LOTO, pembatas, dan alat sudah dilepas/dirapikan</span>
+          </div>
+          <div className="sika-jsa-completion-meta">
+            <span>Tanggal/Jam: {formatDateTime(completion.dateTime)}</span>
+            <span>Dilaporkan oleh: {completion.reportedBy || ""}</span>
+          </div>
+          <div className="sika-jsa-completion-sign">
+            <div><b>Dilaporkan</b><span>{completion.reportedBy || ""}</span></div>
+            <div><b>Disetujui</b><span>{completion.approvedBy || ""}</span></div>
+          </div>
+          <p className="sika-jsa-note">CATATAN: Pemilik izin wajib mengonfirmasi kepada HSE apabila terjadi perubahan aktivitas pekerjaan yang belum tercakup dalam JSA, agar izin kerja diperbarui.</p>
+        </section>
+      </article>
+    </>
+  );
+}
+
+function SikaJsaDetails({ record }) {
+  const jsa = record.jsa || {};
+  const sika = jsa.sika || sikaJsaFromLegacy(jsa);
+  const gas = sika.gasMeasurement || {};
+  const emergency = sika.emergency || {};
+  const stoppage = sika.stoppage || {};
+  const completion = sika.completion || {};
+  const approvals = sika.approvals || {};
+  const list = (items, other) => [...(items || []), other].filter(Boolean).join(", ") || "—";
+  const info = (label, value) => <div key={label}><small>{label}</small><b>{value || "—"}</b></div>;
+
+  return (
+    <>
+      <section className="jsa-detail-section">
+        <h3>A–G · Data dan persyaratan pekerjaan</h3>
+        <div className="jsa-sika-detail-grid">
+          {info("Nomor izin", record.jsa_no)}
+          {info("Perusahaan/vendor", jsa.company)}
+          {info("Lokasi pekerjaan", jsa.location)}
+          {info("Nomor JSA referensi", sika.jsaNumber)}
+          {info("Mulai", formatDateTime(sika.jobStart))}
+          {info("Selesai", formatDateTime(sika.jobEnd))}
+          {info("Jenis pekerjaan", list(sika.workTypes, sika.otherWorkType))}
+          {info("Potensi bahaya", list(sika.hazards, sika.otherHazard))}
+          {info("APD", list(sika.ppe, sika.otherPpe))}
+          {info("Persyaratan/pengendalian", list(sika.requirements, sika.otherRequirement))}
+          {info("Pengukuran gas", `O₂ ${gas.oxygen || "—"} · LEL ${gas.lel || "—"} · H₂S ${gas.h2s || "—"} · CO ${gas.co || "—"}`)}
+          {info("Petugas/jam ukur", [gas.officer, gas.time].filter(Boolean).join(" / "))}
+          {info("Kontak darurat", emergency.contact)}
+          {info("Titik kumpul", emergency.assemblyPoint)}
+          {info("Catatan HSE", emergency.notes)}
+        </div>
+      </section>
+      <section className="jsa-detail-section">
+        <h3>H · Daftar pekerja</h3>
+        <div className="table-wrap">
+          <table className="jsa-risk-table">
+            <thead><tr><th>No.</th><th>Nama</th><th>Jabatan/Keahlian</th><th>No. ID</th></tr></thead>
+            <tbody>{(sika.workerDetails || []).filter((worker) => worker.name || worker.position || worker.idNumber).map((worker, index) => (
+              <tr key={index}><td>{index + 1}</td><td>{worker.name}</td><td>{worker.position}</td><td>{worker.idNumber}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </section>
+      <section className="jsa-detail-section">
+        <h3>I–L · Persetujuan, validasi, dan penyelesaian</h3>
+        <div className="jsa-sika-detail-grid">
+          {info("Vendor/Mandor", approvals.vendor?.name)}
+          {info("Jabatan Vendor/Mandor", approvals.vendor?.position)}
+          {info("Tanggal/jam persetujuan Vendor", formatDateTime(approvals.vendor?.dateTime))}
+          {info("Pemilik Proses SKF", approvals.processOwner?.name)}
+          {info("Jabatan Pemilik Proses", approvals.processOwner?.position)}
+          {info("Tanggal/jam persetujuan Pemilik Proses", formatDateTime(approvals.processOwner?.dateTime))}
+          {info("HSE SKF", approvals.hse?.name)}
+          {info("Jabatan HSE", approvals.hse?.position)}
+          {info("Tanggal/jam persetujuan HSE", formatDateTime(approvals.hse?.dateTime))}
+          {info("Validasi harian tercatat", `${(sika.dailyValidations || []).length} hari`)}
+          {info("Penghentian/pembatalan", stoppage.reason)}
+          {info("Dihentikan pada", formatDateTime(stoppage.dateTime))}
+          {info("Dihentikan oleh", stoppage.stoppedBy)}
+          {info("Status penyelesaian", completion.completed ? "Selesai" : completion.continuedWithNewPermit ? "Dilanjutkan dengan izin baru" : "Belum dicatat")}
+          {info("Area bersih dan aman", completion.areaClean ? "Ya" : "Belum")}
+          {info("LOTO/pembatas/alat dilepas", completion.equipmentRemoved ? "Ya" : "Belum")}
+          {info("Tanggal/jam penyelesaian", formatDateTime(completion.dateTime))}
+          {info("Penyelesaian dilaporkan oleh", completion.reportedBy)}
+          {info("Penyelesaian disetujui oleh", completion.approvedBy)}
+        </div>
+        {(sika.dailyValidations || []).length > 0 && (
+          <div className="table-wrap">
+            <table className="jsa-risk-table">
+              <thead><tr><th>Tanggal/jam</th><th>Pemberi validasi</th><th>Penerima</th><th>Lembur s.d.</th><th>TTD HSE</th><th>TTD Vendor/Mandor</th></tr></thead>
+              <tbody>{sika.dailyValidations.map((validation, index) => (
+                <tr key={index}><td>{formatDate(validation.date)} {validation.time}</td><td>{validation.validator}</td><td>{validation.recipient}</td><td>{validation.overtimeUntil}</td><td>{validation.hseSignature}</td><td>{validation.vendorSignature}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
 
@@ -537,17 +855,19 @@ export default function JobSafety({ user, token, notify }) {
   }
 
   function editRecord(record) {
+    const jsa = record.jsa || {};
     setEditingId(record.jsa_id);
     setForm({
       ...emptyJsa(),
-      ...record.jsa,
+      ...jsa,
+      sika: sikaJsaDraft(jsa),
       signoffs: {
         ...emptyJsa().signoffs,
-        ...(record.jsa.signoffs || {}),
-        positions: { ...emptyJsa().signoffs.positions, ...(record.jsa.signoffs?.positions || {}) },
+        ...(jsa.signoffs || {}),
+        positions: { ...emptyJsa().signoffs.positions, ...(jsa.signoffs?.positions || {}) },
       },
-      workers: [...(record.jsa.workers || [])],
-      steps: record.jsa.steps?.length ? record.jsa.steps : emptyJsa().steps,
+      workers: [...(jsa.workers || [])],
+      steps: jsa.steps?.length ? jsa.steps : [],
     });
     setMode("edit");
   }
@@ -556,24 +876,61 @@ export default function JobSafety({ user, token, notify }) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  function updateSignoff(field, value, position = false) {
+  function updateSika(field, value) {
     setForm((current) => ({
       ...current,
-      signoffs: {
-        ...current.signoffs,
-        [position ? "positions" : field]: position
-          ? { ...current.signoffs.positions, [field]: value }
-          : value,
+      sika: { ...current.sika, [field]: value },
+    }));
+  }
+
+  function updateSikaGroup(group, field, value) {
+    setForm((current) => ({
+      ...current,
+      sika: {
+        ...current.sika,
+        [group]: { ...current.sika[group], [field]: value },
       },
     }));
   }
 
-  function addWorker() {
-    updateForm("workers", [...form.workers, ""]);
+  function updateSikaApproval(role, field, value) {
+    setForm((current) => ({
+      ...current,
+      sika: {
+        ...current.sika,
+        approvals: {
+          ...current.sika.approvals,
+          [role]: { ...current.sika.approvals[role], [field]: value },
+        },
+      },
+    }));
   }
 
-  function addStep() {
-    updateForm("steps", [...form.steps, { stage: "", hazard: "", control: "", responsible: "" }]);
+  function updateSikaWorker(index, field, value) {
+    updateSika("workerDetails", updateArrayItem(
+      form.sika.workerDetails,
+      index,
+      { ...form.sika.workerDetails[index], [field]: value }
+    ));
+  }
+
+  function addSikaWorker() {
+    if (form.sika.workerDetails.length >= 8) return;
+    updateSika("workerDetails", [...form.sika.workerDetails, { name: "", position: "", idNumber: "" }]);
+  }
+
+  function updateValidation(index, field, value) {
+    const validations = [...form.sika.dailyValidations];
+    validations[index] = { ...validations[index], [field]: value };
+    updateSika("dailyValidations", validations);
+  }
+
+  function addValidation() {
+    if (form.sika.dailyValidations.length >= 7) return;
+    updateSika("dailyValidations", [
+      ...form.sika.dailyValidations,
+      { date: "", time: "", validator: "", recipient: "", overtimeUntil: "", hseSignature: "", vendorSignature: "" },
+    ]);
   }
 
   async function saveJsa(event, submit) {
@@ -581,7 +938,7 @@ export default function JobSafety({ user, token, notify }) {
     setSaving(true);
     setError("");
     try {
-      const saved = await api("jsa.save", { jsa_id: editingId, jsa: form }, token);
+      const saved = await api("jsa.save", { jsa_id: editingId, jsa: getJsaPayload(form) }, token);
       setEditingId(saved.jsa_id);
       if (submit) await api("jsa.submit", { jsa_id: saved.jsa_id }, token);
       await loadRecords();
@@ -679,7 +1036,7 @@ export default function JobSafety({ user, token, notify }) {
   return (
     <div className="jsa-module">
       {printRecord && (
-        <div className={`print-area ${printRecord.printType === "sika" ? "sika-print-area" : ""}`}>
+        <div className={`print-area ${printRecord.printType === "sika" || printRecord.printType === "jsa" ? "sika-print-area" : ""}`}>
           {printRecord.printType === "jsa"
             ? <PrintJsa record={printRecord} />
             : <PrintSika record={printRecord} />}
@@ -689,7 +1046,7 @@ export default function JobSafety({ user, token, notify }) {
         <div>
           <span className="eyebrow red">HSE MANAGEMENT</span>
           <h1>JSA &amp; PTW</h1>
-          <p>Analisis keselamatan oleh vendor dan HSE, dilanjutkan dengan penerbitan permit to work.</p>
+          <p>Form JSA mengikuti format SIKA revisi; proses tinjauan dan penerbitan PTW tetap berjalan.</p>
         </div>
         {mode !== "list" ? (
           <button className="secondary-btn" type="button" onClick={() => { setMode("list"); setError(""); }}>
@@ -703,7 +1060,7 @@ export default function JobSafety({ user, token, notify }) {
       </div>
 
       <div className="jsa-flow">
-        <div><span>1</span><b>Vendor &amp; HSE mengisi JSA</b></div>
+        <div><span>1</span><b>Vendor mengisi form SIKA/JSA</b></div>
         <i />
         <div><span>2</span><b>HSE meninjau analisis</b></div>
         <i />
@@ -752,52 +1109,143 @@ export default function JobSafety({ user, token, notify }) {
       {mode === "edit" && (
         <form className="jsa-form" onSubmit={(event) => saveJsa(event, false)}>
           <section className="jsa-form-section">
-            <div className="jsa-section-title"><span>01</span><div><h2>Informasi Pekerjaan</h2><p>Data identitas pekerjaan dan perusahaan pelaksana.</p></div></div>
+            <div className="jsa-section-title"><span>A</span><div><h2>Data Pekerjaan</h2><p>Identitas pekerjaan dan masa berlaku izin kerja aman.</p></div></div>
             <div className="jsa-form-grid">
               <Field label="Nama pekerjaan" value={form.jobName} onChange={(value) => updateForm("jobName", value)} required />
               <Field label="Nama perusahaan / vendor" value={form.company} onChange={(value) => updateForm("company", value)} required />
-              <Field label="Tanggal pekerjaan" type="date" value={form.jobDate} onChange={(value) => updateForm("jobDate", value)} required />
               <Field label="Lokasi pekerjaan" value={form.location} onChange={(value) => updateForm("location", value)} required />
-              <Field label="Jenis pekerjaan lainnya" value={form.otherWorkType} onChange={(value) => updateForm("otherWorkType", value)} />
-            </div>
-            <h3 className="jsa-subheading">Jenis pekerjaan*</h3>
-            <CheckboxGroup options={WORK_TYPES} value={form.workTypes} onChange={(value) => updateForm("workTypes", value)} columns={2} />
-            <h3 className="jsa-subheading">Nama pekerja</h3>
-            <div className="jsa-worker-list">
-              {form.workers.map((worker, index) => (
-                <div key={index}><span>{index + 1}</span><input aria-label={`Nama pekerja ${index + 1}`} value={worker} onChange={(event) => updateForm("workers", updateArrayItem(form.workers, index, event.target.value))} placeholder="Nama lengkap pekerja" /><button type="button" aria-label="Hapus pekerja" onClick={() => updateForm("workers", form.workers.filter((_, itemIndex) => itemIndex !== index))}><X size={15} /></button></div>
-              ))}
-              <button type="button" className="text-action" onClick={addWorker}>+ Tambah pekerja</button>
+              <Field label="Nomor JSA (referensi)" value={form.sika.jsaNumber} onChange={(value) => updateSika("jsaNumber", value)} />
+              <Field label="Tanggal/jam mulai" type="datetime-local" value={form.sika.jobStart} onChange={(value) => updateSika("jobStart", value)} required />
+              <Field label="Tanggal/jam selesai" type="datetime-local" value={form.sika.jobEnd} onChange={(value) => updateSika("jobEnd", value)} required />
             </div>
           </section>
 
           <section className="jsa-form-section">
-            <div className="jsa-section-title"><span>02</span><div><h2>Analisis Tahapan Pekerjaan</h2><p>Identifikasi potensi bahaya dan tetapkan pengendalian untuk setiap langkah.</p></div></div>
-            <div className="jsa-step-list">
-              {form.steps.map((step, index) => (
-                <div className="jsa-step-card" key={index}>
-                  <div className="jsa-step-heading"><b>Tahapan {index + 1}</b><button type="button" aria-label={`Hapus tahapan ${index + 1}`} onClick={() => updateForm("steps", form.steps.filter((_, itemIndex) => itemIndex !== index))}><X size={15} /></button></div>
-                  <div className="jsa-step-grid">
-                    <Field label="Tahapan pekerjaan" value={step.stage} onChange={(value) => updateForm("steps", updateArrayItem(form.steps, index, { ...step, stage: value }))} required />
-                    <Field label="Potensi bahaya" value={step.hazard} onChange={(value) => updateForm("steps", updateArrayItem(form.steps, index, { ...step, hazard: value }))} required multiline />
-                    <Field label="Upaya pengendalian" value={step.control} onChange={(value) => updateForm("steps", updateArrayItem(form.steps, index, { ...step, control: value }))} required multiline />
-                    <Field label="Penanggung jawab" value={step.responsible} onChange={(value) => updateForm("steps", updateArrayItem(form.steps, index, { ...step, responsible: value }))} required />
-                  </div>
+            <div className="jsa-section-title"><span>B</span><div><h2>Jenis Pekerjaan</h2><p>Pilih seluruh jenis pekerjaan yang akan dilaksanakan.</p></div></div>
+            <CheckboxGroup options={SIKA_JSA_WORK_TYPES} value={form.sika.workTypes} onChange={(value) => updateSika("workTypes", value)} columns={2} />
+            <Field label="Jenis pekerjaan lain-lain" value={form.sika.otherWorkType} onChange={(value) => updateSika("otherWorkType", value)} />
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>C</span><div><h2>Potensi Bahaya</h2><p>Tandai bahaya yang mungkin timbul selama pekerjaan.</p></div></div>
+            <CheckboxGroup options={SIKA_JSA_HAZARDS} value={form.sika.hazards} onChange={(value) => updateSika("hazards", value)} columns={3} />
+            <Field label="Bahaya lain-lain" value={form.sika.otherHazard} onChange={(value) => updateSika("otherHazard", value)} />
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>D</span><div><h2>Alat Pelindung Diri (APD)</h2><p>Pilih APD yang diwajibkan untuk pekerjaan.</p></div></div>
+            <CheckboxGroup options={SIKA_JSA_PPE} value={form.sika.ppe} onChange={(value) => updateSika("ppe", value)} columns={3} />
+            <Field label="APD lain-lain" value={form.sika.otherPpe} onChange={(value) => updateSika("otherPpe", value)} />
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>E</span><div><h2>Persyaratan dan Pengendalian</h2><p>Pilih pengendalian dan dokumen pendukung sebelum pekerjaan dimulai.</p></div></div>
+            <CheckboxGroup options={SIKA_JSA_CONTROLS} value={form.sika.requirements} onChange={(value) => updateSika("requirements", value)} columns={3} />
+            <Field label="Persyaratan/pengendalian lain-lain" value={form.sika.otherRequirement} onChange={(value) => updateSika("otherRequirement", value)} />
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>F</span><div><h2>Pengukuran Gas</h2><p>Wajib diisi untuk ruang terbatas dan pekerjaan panas berisiko.</p></div></div>
+            <div className="jsa-form-grid">
+              <Field label="O₂ (%)" value={form.sika.gasMeasurement.oxygen} onChange={(value) => updateSikaGroup("gasMeasurement", "oxygen", value)} />
+              <Field label="LEL (%)" value={form.sika.gasMeasurement.lel} onChange={(value) => updateSikaGroup("gasMeasurement", "lel", value)} />
+              <Field label="H₂S (ppm)" value={form.sika.gasMeasurement.h2s} onChange={(value) => updateSikaGroup("gasMeasurement", "h2s", value)} />
+              <Field label="CO (ppm)" value={form.sika.gasMeasurement.co} onChange={(value) => updateSikaGroup("gasMeasurement", "co", value)} />
+              <Field label="Petugas pengukur" value={form.sika.gasMeasurement.officer} onChange={(value) => updateSikaGroup("gasMeasurement", "officer", value)} />
+              <Field label="Jam pengukuran" type="time" value={form.sika.gasMeasurement.time} onChange={(value) => updateSikaGroup("gasMeasurement", "time", value)} />
+            </div>
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>G</span><div><h2>Keadaan Darurat</h2><p>Kontak dan titik kumpul jika terjadi keadaan darurat.</p></div></div>
+            <div className="jsa-form-grid">
+              <Field label="Kontak darurat" value={form.sika.emergency.contact} onChange={(value) => updateSikaGroup("emergency", "contact", value)} />
+              <Field label="Area titik kumpul" value={form.sika.emergency.assemblyPoint} onChange={(value) => updateSikaGroup("emergency", "assemblyPoint", value)} />
+              <Field label="Catatan HSE" value={form.sika.emergency.notes} onChange={(value) => updateSikaGroup("emergency", "notes", value)} multiline />
+            </div>
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>H</span><div><h2>Daftar Pekerja</h2><p>Maksimal 8 pekerja, sesuai kolom pada formulir revisi.</p></div></div>
+            <div className="jsa-sika-workers">
+              {form.sika.workerDetails.map((worker, index) => (
+                <div className="jsa-sika-worker-row" key={index}>
+                  <b>{index + 1}</b>
+                  <Field label="Nama pekerja" value={worker.name} onChange={(value) => updateSikaWorker(index, "name", value)} required={index === 0} />
+                  <Field label="Jabatan/keahlian" value={worker.position} onChange={(value) => updateSikaWorker(index, "position", value)} />
+                  <Field label="Nomor ID" value={worker.idNumber} onChange={(value) => updateSikaWorker(index, "idNumber", value)} />
+                  {form.sika.workerDetails.length > 1 && <button type="button" aria-label={`Hapus pekerja ${index + 1}`} onClick={() => updateSika("workerDetails", form.sika.workerDetails.filter((_, itemIndex) => itemIndex !== index))}><X size={15} /></button>}
                 </div>
               ))}
-              <button type="button" className="text-action" onClick={addStep}>+ Tambah tahapan pekerjaan</button>
+              {form.sika.workerDetails.length < 8 && <button type="button" className="text-action" onClick={addSikaWorker}>+ Tambah pekerja</button>}
             </div>
           </section>
 
           <section className="jsa-form-section">
-            <div className="jsa-section-title"><span>03</span><div><h2>Penanggung Jawab &amp; Persetujuan</h2><p>Nama dan jabatan untuk tiga kolom persetujuan pada formulir JSA.</p></div></div>
+            <div className="jsa-section-title"><span>I</span><div><h2>Persetujuan Izin Kerja</h2><p>Lengkapi nama, jabatan, dan waktu persetujuan. Tanda tangan dibubuhkan pada dokumen cetak.</p></div></div>
             <div className="jsa-form-grid">
-              <Field label="Penanggung jawab pekerjaan" value={form.signoffs.personInCharge} onChange={(value) => updateSignoff("personInCharge", value)} />
-              <Field label="Jabatan penanggung jawab" value={form.signoffs.positions.personInCharge} onChange={(value) => updateSignoff("personInCharge", value, true)} />
-              <Field label="Pengawas pekerjaan" value={form.signoffs.supervisor} onChange={(value) => updateSignoff("supervisor", value)} />
-              <Field label="Jabatan pengawas" value={form.signoffs.positions.supervisor} onChange={(value) => updateSignoff("supervisor", value, true)} />
-              <Field label="Pemilik proses SKF" value={form.signoffs.processOwner} onChange={(value) => updateSignoff("processOwner", value)} />
-              <Field label="Jabatan pemilik proses" value={form.signoffs.positions.processOwner} onChange={(value) => updateSignoff("processOwner", value, true)} />
+              {[
+                ["vendor", "Vendor/Mandor"],
+                ["processOwner", "Pemilik Proses SKF"],
+                ["hse", "HSE SKF"],
+              ].map(([role, label]) => (
+                <div className="jsa-sika-approval" key={role}>
+                  <h3>{label}</h3>
+                  <Field label="Nama" value={form.sika.approvals[role].name} onChange={(value) => updateSikaApproval(role, "name", value)} />
+                  <Field label="Jabatan" value={form.sika.approvals[role].position} onChange={(value) => updateSikaApproval(role, "position", value)} />
+                  <Field label="Tanggal/jam" type="datetime-local" value={form.sika.approvals[role].dateTime} onChange={(value) => updateSikaApproval(role, "dateTime", value)} />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>J</span><div><h2>Validasi Harian dan Izin Lembur</h2><p>Catat validasi harian, maksimal 7 hari.</p></div></div>
+            <div className="jsa-sika-validation-list">
+              {form.sika.dailyValidations.map((validation, index) => (
+                <div className="jsa-sika-validation-row" key={index}>
+                  <b>Hari {index + 1}</b>
+                  <Field label="Tanggal" type="date" value={validation.date} onChange={(value) => updateValidation(index, "date", value)} />
+                  <Field label="Jam" type="time" value={validation.time} onChange={(value) => updateValidation(index, "time", value)} />
+                  <Field label="Pemberi validasi (nama/TTD)" value={validation.validator} onChange={(value) => updateValidation(index, "validator", value)} />
+                  <Field label="Penerima (nama/TTD)" value={validation.recipient} onChange={(value) => updateValidation(index, "recipient", value)} />
+                  <Field label="Lembur s.d. jam" type="time" value={validation.overtimeUntil} onChange={(value) => updateValidation(index, "overtimeUntil", value)} />
+                  <Field label="TTD HSE" value={validation.hseSignature} onChange={(value) => updateValidation(index, "hseSignature", value)} />
+                  <Field label="TTD Vendor/Mandor" value={validation.vendorSignature} onChange={(value) => updateValidation(index, "vendorSignature", value)} />
+                </div>
+              ))}
+              {form.sika.dailyValidations.length < 7 && <button type="button" className="text-action" onClick={addValidation}>+ Tambah validasi hari</button>}
+            </div>
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>K</span><div><h2>Penghentian / Pembatalan Izin</h2><p>Izin otomatis tidak berlaku saat darurat, kondisi tidak aman, atau perubahan pekerjaan di luar JSA.</p></div></div>
+            <div className="jsa-form-grid">
+              <Field label="Alasan penghentian/pembatalan" value={form.sika.stoppage.reason} onChange={(value) => updateSikaGroup("stoppage", "reason", value)} multiline />
+              <Field label="Tanggal/jam" type="datetime-local" value={form.sika.stoppage.dateTime} onChange={(value) => updateSikaGroup("stoppage", "dateTime", value)} />
+              <Field label="Dihentikan oleh (nama/TTD)" value={form.sika.stoppage.stoppedBy} onChange={(value) => updateSikaGroup("stoppage", "stoppedBy", value)} />
+            </div>
+          </section>
+
+          <section className="jsa-form-section">
+            <div className="jsa-section-title"><span>L</span><div><h2>Penyelesaian Izin Kerja</h2><p>Isi ketika pekerjaan selesai atau perlu dilanjutkan menggunakan izin baru.</p></div></div>
+            <div className="jsa-sika-completion-checks">
+              {[
+                ["completed", "Pekerjaan telah selesai sepenuhnya"],
+                ["continuedWithNewPermit", "Belum selesai, dilanjutkan dengan izin baru"],
+                ["areaClean", "Area bersih dan aman"],
+                ["equipmentRemoved", "LOTO, pembatas, dan alat sudah dilepas/dirapikan"],
+              ].map(([field, label]) => (
+                <label className="jsa-check" key={field}>
+                  <input type="checkbox" checked={form.sika.completion[field]} onChange={(event) => updateSikaGroup("completion", field, event.target.checked)} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            <div className="jsa-form-grid">
+              <Field label="Tanggal/jam" type="datetime-local" value={form.sika.completion.dateTime} onChange={(value) => updateSikaGroup("completion", "dateTime", value)} />
+              <Field label="Dilaporkan oleh" value={form.sika.completion.reportedBy} onChange={(value) => updateSikaGroup("completion", "reportedBy", value)} />
+              <Field label="Disetujui oleh" value={form.sika.completion.approvedBy} onChange={(value) => updateSikaGroup("completion", "approvedBy", value)} />
             </div>
           </section>
           <div className="jsa-form-actions">
@@ -816,7 +1264,7 @@ export default function JobSafety({ user, token, notify }) {
           <div className="jsa-detail-heading">
             <div><span className={`jsa-status ${statusClass(selectedRecord.status)}`}>{statusLabel(selectedRecord.status)}</span><h2>{selectedRecord.jsa.jobName}</h2><p>{selectedRecord.jsa_no} · {selectedRecord.jsa.company} · {selectedRecord.jsa.location}</p></div>
             <div className="jsa-document-actions">
-              <button type="button" className="secondary-btn" onClick={() => printDocument(selectedRecord, "jsa")}><Printer size={15} /> Cetak JSA</button>
+              <button type="button" className="secondary-btn" onClick={() => printDocument(selectedRecord, "jsa")}><Printer size={15} /> Cetak SIKA/JSA</button>
               {selectedRecord.permit && <button type="button" className="secondary-btn" onClick={() => printDocument(selectedRecord, "sika")}><Printer size={15} /> Cetak PTW</button>}
               {["DRAFT", "NEEDS_REVISION"].includes(selectedRecord.status) && <button type="button" className="secondary-btn" onClick={() => editRecord(selectedRecord)}>Edit JSA</button>}
               {selectedRecord.status === "DRAFT" && <button type="button" className="primary-btn compact" disabled={saving} onClick={() => submitExisting(selectedRecord)}><Send size={15} /> Kirim ke HSE</button>}
@@ -824,9 +1272,9 @@ export default function JobSafety({ user, token, notify }) {
           </div>
           {selectedRecord.review_comment && <div className="jsa-review-note"><b>Catatan HSE</b><p>{selectedRecord.review_comment}</p></div>}
           <div className="jsa-detail-grid">
-            <div><small>Vendor</small><b>{selectedRecord.jsa.company}</b></div><div><small>Tanggal</small><b>{formatDate(selectedRecord.jsa.jobDate)}</b></div><div><small>Lokasi</small><b>{selectedRecord.jsa.location}</b></div><div><small>Jenis pekerjaan</small><b>{selectedRecord.jsa.workTypes.join(", ")}</b></div>
+            <div><small>Vendor</small><b>{selectedRecord.jsa.company}</b></div><div><small>Tanggal mulai</small><b>{formatDateTime(selectedRecord.jsa.sika?.jobStart || selectedRecord.jsa.jobDate)}</b></div><div><small>Lokasi</small><b>{selectedRecord.jsa.location}</b></div><div><small>Nomor JSA</small><b>{selectedRecord.jsa.sika?.jsaNumber || selectedRecord.jsa_no}</b></div>
           </div>
-          <section className="jsa-detail-section"><h3>Analisis JSA</h3><div className="table-wrap"><table className="jsa-risk-table"><thead><tr><th>No.</th><th>Tahapan Pekerjaan</th><th>Potensi Bahaya</th><th>Upaya Pengendalian</th><th>Penanggung Jawab</th></tr></thead><tbody>{selectedRecord.jsa.steps.map((step, index) => <tr key={index}><td>{index + 1}</td><td>{step.stage}</td><td>{step.hazard}</td><td>{step.control}</td><td>{step.responsible}</td></tr>)}</tbody></table></div></section>
+          <SikaJsaDetails record={selectedRecord} />
 
           {isHse && selectedRecord.status === "SUBMITTED" && (
             <section className="jsa-review-panel">

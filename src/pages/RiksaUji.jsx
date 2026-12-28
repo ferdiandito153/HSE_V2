@@ -40,123 +40,96 @@ function normalizeDate(value) {
   return value ? String(value).slice(0, 10) : "";
 }
 
-// Hitung tanggal pengujian terakhir:
-// - Jika ada actual tahun ini → pakai yang terbaru
-// - Jika tidak ada → pakai lastTest dari data
-function computeLastTest(record, savedSchedules) {
-  const thisYearActuals = savedSchedules.filter((s) =>
-    String(s.equipment_no) === String(record.id) &&
-    normalizeDate(s.actual_date).startsWith(String(currentYear))
-  );
-  if (thisYearActuals.length > 0) {
-    const latest = thisYearActuals
-      .map((s) => normalizeDate(s.actual_date))
-      .filter(Boolean)
-      .sort()
-      .reverse()[0];
-    return latest;
-  }
-  // Cek juga actual dari JSON data tahun ini
-  const jsonActual = record.schedule[String(currentYear)]?.actual || {};
-  const jsonActualDates = Object.entries(jsonActual).map(([m, d]) =>
-    formatInputDate(currentYear, Number(m), d)
-  );
-  if (jsonActualDates.length > 0) {
-    return jsonActualDates.sort().reverse()[0];
-  }
-  return record.lastTest || "";
+function computeLastTest(record, savedSchedules, year) {
+  const actualDates = savedSchedules
+    .filter((schedule) => String(schedule.equipment_no) === String(record.id))
+    .map((schedule) => normalizeDate(schedule.actual_date))
+    .filter(Boolean);
+
+  Object.entries(record.schedule || {}).forEach(([scheduleYear, schedule]) => {
+    Object.entries(schedule.actual || {}).forEach(([month, day]) => {
+      actualDates.push(formatInputDate(Number(scheduleYear), Number(month), day));
+    });
+  });
+
+  if (record.lastTest) actualDates.push(normalizeDate(record.lastTest));
+
+  return actualDates
+    .filter((date) => date && Number(date.slice(0, 4)) <= year)
+    .sort()
+    .reverse()[0] || "";
 }
 
 function getScheduleData(record, year, savedSchedules) {
-  const source = record.schedule[String(year)] || { planned: {}, actual: {} };
+  const source = record.schedule?.[String(year)] || { planned: {}, actual: {} };
+  const planned = { ...source.planned };
   const actual = { ...source.actual };
+  const completedPlanMonths = new Set(
+    Object.keys(planned).filter((month) => actual[month])
+  );
   const actualDates = Object.fromEntries(
     Object.entries(source.actual).map(([month, day]) => [
       month,
       formatInputDate(year, Number(month), day),
     ])
   );
+  const planMonths = Object.keys(planned);
+  if (planMonths.length === 1 && Object.keys(actual).length > 0) {
+    completedPlanMonths.add(planMonths[0]);
+  }
 
-  // Overlay saved schedules dari backend
-  savedSchedules
-    .filter((saved) =>
-      String(saved.equipment_no) === String(record.id) &&
-      Number(saved.schedule_year) === year &&
-      normalizeDate(saved.actual_date)
-    )
-    .forEach((saved) => {
-      const plannedMonth = Number(normalizeDate(saved.planned_date).slice(5, 7));
-      const currentActual = normalizeDate(saved.actual_date);
+  const recordsForYear = savedSchedules.filter((saved) =>
+    String(saved.equipment_no) === String(record.id) &&
+    Number(saved.schedule_year) === year &&
+    normalizeDate(saved.planned_date)
+  );
+
+  recordsForYear.forEach((saved) => {
+    const plannedDate = normalizeDate(saved.planned_date);
+    const plannedMonth = Number(plannedDate.slice(5, 7));
+    const plannedDay = Number(plannedDate.slice(8, 10));
+    planned[String(plannedMonth)] = plannedDay;
+
+    const currentActual = normalizeDate(saved.actual_date);
+    if (currentActual) {
+      completedPlanMonths.add(String(plannedMonth));
       const [actualYear, actualMonth, actualDay] = currentActual.split("-");
-
-      if (actual[String(plannedMonth)]) {
-        delete actual[String(plannedMonth)];
-        delete actualDates[String(plannedMonth)];
-      }
       actual[String(Number(actualMonth))] = Number(actualDay);
       actualDates[String(Number(actualMonth))] = `${actualYear}-${actualMonth}-${actualDay}`;
-    });
+    }
+  });
 
-  // Overlay planned dari backend (untuk tahun yang ditambah manual)
-  savedSchedules
-    .filter((saved) =>
-      String(saved.equipment_no) === String(record.id) &&
-      Number(saved.schedule_year) === year &&
-      normalizeDate(saved.planned_date) &&
-      !normalizeDate(saved.actual_date)
-    )
-    .forEach((saved) => {
-      const plannedMonth = Number(normalizeDate(saved.planned_date).slice(5, 7));
-      const plannedDay = Number(normalizeDate(saved.planned_date).slice(8, 10));
-      if (!source.planned[String(plannedMonth)]) {
-        source.planned[String(plannedMonth)] = plannedDay;
-      }
-    });
-
-  return { planned: source.planned, actual, actualDates };
+  return { planned, actual, actualDates, completedPlanMonths };
 }
 
-// Tidak dipakai lagi - dihapus
-function MonthCells({ monthNumber, planned, actual, actualDates, year, onOpenActual }) {
+function MonthCells({ monthNumber, planned, actual, actualDates, completedPlanMonths, year, onOpenActual }) {
   const plannedDay = planned[String(monthNumber)];
   const actualDay = actual[String(monthNumber)];
   const actualDate = actualDates[String(monthNumber)];
-
-  const today = new Date();
-  const isPast = year < currentYear ||
-    (year === currentYear && monthNumber <= today.getMonth() + 1);
-
-  // Kolom R: biru kalau ada rencana
-  // Kolom A: kuning kalau ada aktual, merah kalau sudah lewat & kosong, kosong kalau belum waktunya
-
-  let actualCellClass = "riksa-month-actual-cell";
-  if (actualDay) {
-    actualCellClass += " actual-filled";       // kuning
-  } else if (plannedDay && isPast) {
-    actualCellClass += " actual-missed";       // merah
-  }
+  const planIsComplete = completedPlanMonths.has(String(monthNumber));
 
   return (
     <>
       <td
         className={`riksa-month-plan-cell${plannedDay ? " planned" : ""}`}
         aria-label={plannedDay
-          ? `${monthNamesFull[monthNumber - 1]} rencana ${plannedDay}`
+          ? `${monthNamesFull[monthNumber - 1]} rencana ${plannedDay}, ${planIsComplete ? "sudah aktual" : "belum aktual"}`
           : `${monthNamesFull[monthNumber - 1]} tidak ada rencana`}
       >
         {plannedDay ? (
           <button
             type="button"
-            className="riksa-plan-entry"
-            title={`Klik untuk input aktual · Rencana: ${plannedDay} ${monthNamesFull[monthNumber - 1]} ${year}`}
+            className={`riksa-plan-entry${planIsComplete ? "" : " pending"}`}
+            title={`${planIsComplete ? "Sudah aktual" : "Belum aktual"} · Klik untuk input aktual · Rencana: ${plannedDay} ${monthNamesFull[monthNumber - 1]} ${year}`}
             onClick={onOpenActual}
           >
             {plannedDay}
+            {!planIsComplete && <span className="riksa-plan-indicator" aria-label="Belum aktual">×</span>}
           </button>
         ) : ""}
       </td>
       <td
-        className={actualCellClass}
+        className={`riksa-month-actual-cell${actualDay ? " actual-filled" : ""}`}
         aria-label={actualDay
           ? `${monthNamesFull[monthNumber - 1]} aktual ${formatLastTest(actualDate)}`
           : `${monthNamesFull[monthNumber - 1]} belum aktual`}
@@ -171,8 +144,11 @@ export default function RiksaUji({ token, notify }) {
   const [selectedYear, setSelectedYear] = useState(initialYear);
   const [search, setSearch] = useState("");
   const [savedSchedules, setSavedSchedules] = useState([]);
+  const [equipmentRecords, setEquipmentRecords] = useState([]);
   const [loadingSchedules, setLoadingSchedules] = useState(true);
   const [scheduleError, setScheduleError] = useState("");
+  const [equipmentModal, setEquipmentModal] = useState(null);
+  const [savingEquipment, setSavingEquipment] = useState(false);
 
   // Modal input aktual
   const [saveTarget, setSaveTarget] = useState(null);
@@ -189,9 +165,14 @@ export default function RiksaUji({ token, notify }) {
   const loadSchedules = useCallback(async () => {
     setLoadingSchedules(true);
     try {
-      const result = await api("riksa.schedule.list", {}, token);
-      if (!Array.isArray(result)) throw new Error("Format data jadwal dari backend tidak valid.");
-      setSavedSchedules(result);
+      const [scheduleResult, equipmentResult] = await Promise.all([
+        api("riksa.schedule.list", {}, token),
+        api("riksa.equipment.list", {}, token),
+      ]);
+      if (!Array.isArray(scheduleResult)) throw new Error("Format data jadwal dari backend tidak valid.");
+      if (!Array.isArray(equipmentResult)) throw new Error("Format data peralatan dari backend tidak valid.");
+      setSavedSchedules(scheduleResult);
+      setEquipmentRecords(equipmentResult);
       setScheduleError("");
     } catch (error) {
       setScheduleError(error.message);
@@ -202,14 +183,20 @@ export default function RiksaUji({ token, notify }) {
 
   useEffect(() => { loadSchedules(); }, [loadSchedules]);
 
+  const combinedRecords = useMemo(() => {
+    const existingIds = new Set(scheduleRecords.map((record) => String(record.id)));
+    const addedRecords = equipmentRecords.filter((record) => !existingIds.has(String(record.id)));
+    return [...scheduleRecords, ...addedRecords];
+  }, [equipmentRecords]);
+
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return scheduleRecords.filter((record) => {
+    return combinedRecords.filter((record) => {
       const text = [record.id, record.equipment, record.brand, record.validity,
         record.capacity, record.note, record.location].join(" ").toLowerCase();
       return !query || text.includes(query);
     });
-  }, [search]);
+  }, [combinedRecords, search]);
 
   const getYearData = (record) => getScheduleData(record, selectedYear, savedSchedules);
   const plannedCount = filteredRecords.filter((r) => Object.keys(getYearData(r).planned).length > 0).length;
@@ -226,7 +213,7 @@ export default function RiksaUji({ token, notify }) {
       Number(s.schedule_year) === selectedYear &&
       normalizeDate(s.planned_date) === normalizeDate(plannedDate)
     );
-    const recordedDay = record.schedule[String(selectedYear)]?.actual[String(month)];
+    const recordedDay = record.schedule?.[String(selectedYear)]?.actual?.[String(month)];
     setActualDate(
       normalizeDate(saved?.actual_date) ||
       (recordedDay ? formatInputDate(selectedYear, month, recordedDay) : "")
@@ -286,6 +273,31 @@ export default function RiksaUji({ token, notify }) {
     }
   }
 
+  async function saveEquipment(event) {
+    event.preventDefault();
+    if (!equipmentModal) return;
+    setSavingEquipment(true);
+    try {
+      const saved = await api("riksa.equipment.create", {
+        equipment_no: equipmentModal.id.trim(),
+        equipment_name: equipmentModal.equipment.trim(),
+        brand: equipmentModal.brand.trim(),
+        validity: equipmentModal.validity.trim(),
+        capacity: equipmentModal.capacity.trim(),
+        actual_location: equipmentModal.location.trim(),
+        last_inspection_date: equipmentModal.lastTest,
+      }, token);
+      if (!saved?.id) throw new Error("Backend tidak mengembalikan item Riksa Uji yang tersimpan.");
+      setEquipmentRecords((current) => [...current, saved]);
+      setEquipmentModal(null);
+      if (notify) notify("Item Riksa Uji berhasil ditambahkan.");
+    } catch (error) {
+      if (notify) notify(error.message);
+    } finally {
+      setSavingEquipment(false);
+    }
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -294,7 +306,16 @@ export default function RiksaUji({ token, notify }) {
           <h1>Riksa Uji</h1>
           <p>Rencana dan realisasi jadwal riksa uji peralatan.</p>
         </div>
-        <span className="data-pill">Rencana workbook · realisasi via backend</span>
+        <button
+          type="button"
+          className="primary-btn compact"
+          onClick={() => setEquipmentModal({
+            id: "", equipment: "", brand: "", validity: "",
+            capacity: "", location: "", lastTest: "",
+          })}
+        >
+          <Plus size={15} /> Tambah Item
+        </button>
       </div>
 
       {scheduleError && (
@@ -320,7 +341,7 @@ export default function RiksaUji({ token, notify }) {
       <div className="riksa-legend-bar">
         <span className="riksa-legend-item riksa-legend-planned">■ Rencana</span>
         <span className="riksa-legend-item riksa-legend-actual">■ Aktual</span>
-        <span className="riksa-legend-item riksa-legend-missed">■ Tidak Terlaksana</span>
+        <span className="riksa-legend-item riksa-legend-missed">■ Rencana belum aktual (×)</span>
         <span className="riksa-legend-item riksa-legend-empty">■ Tidak Dijadwalkan</span>
       </div>
 
@@ -371,7 +392,7 @@ export default function RiksaUji({ token, notify }) {
         <div className="riksa-table-toolbar">
           <div>
             <b>{selectedYear === currentYear ? "Jadwal tahun berjalan" : `Jadwal tahun ${selectedYear}`}</b>
-            <p className="muted">Klik tanggal rencana untuk input aktual · Klik + untuk tambah rencana baru</p>
+            <p className="muted">Item baru tersimpan di backend · Klik tanggal rencana untuk input aktual</p>
           </div>
           <label className="searchbox riksa-search">
             <Search size={16} />
@@ -419,7 +440,7 @@ export default function RiksaUji({ token, notify }) {
                 const yearData = getYearData(record);
                 const hasPlan = Object.keys(yearData.planned).length > 0;
                 const hasActual = Object.keys(yearData.actual).length > 0;
-                const lastTest = computeLastTest(record, savedSchedules);
+                const lastTest = computeLastTest(record, savedSchedules, selectedYear);
 
                 return (
                   <tr key={record.id}>
@@ -439,6 +460,7 @@ export default function RiksaUji({ token, notify }) {
                           planned={yearData.planned}
                           actual={yearData.actual}
                           actualDates={yearData.actualDates}
+                          completedPlanMonths={yearData.completedPlanMonths}
                           year={selectedYear}
                           onOpenActual={() => {
                             const pd = yearData.planned[String(monthNum)];
@@ -473,7 +495,7 @@ export default function RiksaUji({ token, notify }) {
           <div className="riksa-legend">
             <span className="riksa-legend-item riksa-legend-planned">■ Rencana (biru)</span>
             <span className="riksa-legend-item riksa-legend-actual">■ Aktual (kuning)</span>
-            <span className="riksa-legend-item riksa-legend-missed">■ Tidak terlaksana (merah)</span>
+            <span className="riksa-legend-item riksa-legend-missed">■ Rencana belum aktual (×)</span>
           </div>
           <span className="riksa-sample-note">Sumber: JADWAL BARU ASTYO · Aktual via backend</span>
         </div>
@@ -554,6 +576,98 @@ export default function RiksaUji({ token, notify }) {
               <button type="button" className="secondary-btn" onClick={() => { setPlanModal(null); setPlanDay(""); }} disabled={savingPlan}>Batal</button>
               <button className="primary-btn compact" disabled={savingPlan || !planDay}>
                 <Save size={14} /> {savingPlan ? "Menyimpan..." : "Simpan Rencana"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {equipmentModal && (
+        <div className="riksa-modal-backdrop">
+          <form className="user-form riksa-actual-form" onSubmit={saveEquipment} role="dialog" aria-modal="true">
+            <div className="table-toolbar">
+              <div>
+                <h3>Tambah Item Riksa Uji</h3>
+                <p className="muted">Item akan tersimpan di Google Sheets.</p>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => !savingEquipment && setEquipmentModal(null)}
+                disabled={savingEquipment}
+                aria-label="Tutup form"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <label>
+              Nomor / ID Peralatan *
+              <input
+                value={equipmentModal.id}
+                maxLength={100}
+                required
+                onChange={(event) => setEquipmentModal((current) => ({ ...current, id: event.target.value }))}
+              />
+            </label>
+            <label>
+              Nama Peralatan *
+              <input
+                value={equipmentModal.equipment}
+                maxLength={200}
+                required
+                onChange={(event) => setEquipmentModal((current) => ({ ...current, equipment: event.target.value }))}
+              />
+            </label>
+            <div className="apar-form-grid">
+              <label>
+                Merk
+                <input
+                  value={equipmentModal.brand}
+                  maxLength={150}
+                  onChange={(event) => setEquipmentModal((current) => ({ ...current, brand: event.target.value }))}
+                />
+              </label>
+              <label>
+                Kapasitas
+                <input
+                  value={equipmentModal.capacity}
+                  maxLength={100}
+                  onChange={(event) => setEquipmentModal((current) => ({ ...current, capacity: event.target.value }))}
+                />
+              </label>
+              <label>
+                Masa Berlaku
+                <input
+                  value={equipmentModal.validity}
+                  maxLength={100}
+                  placeholder="Contoh: 1 TAHUN"
+                  onChange={(event) => setEquipmentModal((current) => ({ ...current, validity: event.target.value }))}
+                />
+              </label>
+              <label>
+                Pengujian Terakhir
+                <input
+                  type="date"
+                  value={equipmentModal.lastTest}
+                  onChange={(event) => setEquipmentModal((current) => ({ ...current, lastTest: event.target.value }))}
+                />
+              </label>
+            </div>
+            <label>
+              Lokasi *
+              <input
+                value={equipmentModal.location}
+                maxLength={200}
+                required
+                onChange={(event) => setEquipmentModal((current) => ({ ...current, location: event.target.value }))}
+              />
+            </label>
+            <div className="form-actions">
+              <button type="button" className="secondary-btn" onClick={() => setEquipmentModal(null)} disabled={savingEquipment}>
+                Batal
+              </button>
+              <button type="submit" className="primary-btn compact" disabled={savingEquipment}>
+                <Save size={14} /> {savingEquipment ? "Menyimpan..." : "Simpan Item"}
               </button>
             </div>
           </form>

@@ -2,6 +2,7 @@ import {
   BookOpenCheck,
   ClipboardCheck,
   Database,
+  FileCheck2,
   FileText,
   Flame,
   Gauge,
@@ -38,6 +39,7 @@ const modules = [
       "Klik Tambah Temuan. Isi Tanggal inspeksi, Department, dan Temuan inspeksi (wajib).",
       "Lengkapi area, kategori, risiko, rekomendasi, tindakan perbaikan, PIC, dan target penyelesaian.",
       "Tambahkan foto sebelum/sesudah bila ada, lalu klik Simpan Temuan. Klik baris untuk melihat detail atau mengedit.",
+      "Form operator Safety Control juga masuk ke buku besar ini; Unit dan Area dipilih dari dropdown, foto masalah/lokasi dapat diunggah (JPG/PNG/WebP, maksimal 700 KB), dan due date tidak diisi.",
     ],
   },
   {
@@ -45,10 +47,10 @@ const modules = [
     icon: Flame,
     description: "Melihat APAR berdasarkan lokasi dan catatan pemeriksaannya.",
     steps: [
-      "Pilih lokasi atau cari nomor APAR. Klik Tambah APAR untuk mengisi nomor, nama, merk, volume, lokasi aktual, dan catatan.",
-      "Pada unit yang dipilih, klik Edit Data APAR untuk mengubah data inventaris.",
-      "Klik Catat Pemeriksaan untuk mengisi tahun jadwal, tanggal rencana, tanggal aktual, kondisi (Baik / Good, Rusak / Damaged, atau Kedaluwarsa), dan catatan detail.",
-      "Tombol Formulir Inspeksi APAR membuka formulir pemeriksaan untuk unit pertama pada lokasi yang sedang dipilih. Bila URL VITE_APAR_FORM_URL diisi, tombol Formulir Pendataan APAR juga tersedia untuk membuka formulir eksternal.",
+      "Klik Tambah APAR dan lengkapi semua field wajib: nomor, jenis, penanggung jawab, merk, volume, tanggal refill/kedaluwarsa, lokasi, catatan, dan file layout (PDF/JPG/PNG/WebP, maksimal 8 MB).",
+      "Pada unit yang dipilih, klik Edit Data APAR untuk mengubah data inventaris. Layout yang sudah tersimpan tidak perlu diunggah ulang.",
+      "Gunakan halaman ini untuk melihat inventaris, lokasi, dan riwayat kondisi APAR. Form inspeksi APAR tidak tersedia di halaman ini.",
+      "Bila URL VITE_APAR_FORM_URL diisi, tombol Formulir Pendataan APAR tersedia untuk membuka formulir eksternal.",
       "Sinkronkan 81 APAR Denah menambahkan inventaris dari layout per lokasi. Kode diberi awalan area; kondisi/merk/volume tidak diisi dan data yang sudah ada tidak ditimpa.",
       "Hapus Data Dummy hanya menghapus baris bertanda [DATA DUMMY]. APAR dummy dengan jadwal pemeriksaan non-dummy akan dipertahankan.",
     ],
@@ -71,6 +73,16 @@ const modules = [
       "Pilih department untuk membuka workbook, lalu gunakan tab HIRADC atau Referensi Kasus dan kotak pencarian.",
       "Untuk mengunggah versi baru (Admin): klik Upload Workbook, pilih department, tanggal dokumen, dan file .xlsx.",
       "Tunggu validasi aktivitas/referensi, lalu klik Upload & Simpan. File maksimal 2 MB dan mengikuti template HIRADC.",
+    ],
+  },
+  {
+    title: "JSA & PTW",
+    icon: FileCheck2,
+    description: "Form JSA memakai format SIKA revisi; penerbitan PTW tetap melalui tinjauan HSE.",
+    steps: [
+      "Isi data pekerjaan dan bagian A–L pada form SIKA/JSA, termasuk bahaya, APD, pengendalian, pekerja, persetujuan, validasi, penghentian, dan penyelesaian.",
+      "Simpan sebagai draft atau kirim ke HSE untuk ditinjau.",
+      "HSE tetap menyiapkan dan menerbitkan PTW secara terpisah. Di detail, gunakan Cetak SIKA/JSA atau Cetak PTW sesuai dokumen yang diperlukan.",
     ],
   },
 ];

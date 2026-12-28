@@ -16,50 +16,14 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import { SAFETY_INSPECTION_FORM_URL } from "../utils/constants";
-
-const departments = [
-  "Warehouse",
-  "Warehouse (Short Tube)",
-  "Tubing",
-  "GA",
-  "Maintenance",
-  "Finishing",
-  "Quality",
-  "HRGA & HSE",
-  "Engineering",
-  "PPIC & Delivery",
-  "QA & QC",
-  "Sales",
-  "Purchasing",
-  "FICO",
-  "IT",
-  "Security",
-  "Ekspedisi",
-  "Vendor",
-];
+import {
+  INSPECTION_DEPARTMENTS as departments,
+  INSPECTION_HAZARD_TYPES as hazardTypes,
+  INSPECTION_RESOLVED_METHODS as resolvedMethods,
+} from "../utils/safetyInspectionOptions";
 
 const inspectors = ["Iman", "Astyo", "Wahyudin"];
 const teamLeads = ["Ollyvianti", "Harto Budi", "Desta", "Didik Yanuari", "Indrawan"];
-const hazardTypes = [
-  "Terpeleset",
-  "Terjepit",
-  "Tertimpa",
-  "Terperosok",
-  "Kebakaran & Konsleting",
-  "Pekerjaan Panas",
-  "Tersengat Listrik",
-  "Jatuh dari Ketinggian",
-  "Terkena Bahan Kimia",
-  "Lainnya",
-];
-const resolvedMethods = [
-  "Memperbaiki, Mengganti",
-  "Pembersihan",
-  "Penggantian",
-  "Pelatihan / Sosialisasi",
-  "Pemasangan Rambu",
-  "Lainnya",
-];
 
 const inspectionStatuses = ["OPEN", "IN PROGRESS", "CLOSED"];
 const maxPhotoBytes = 700 * 1024;
@@ -332,7 +296,7 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
     reference: initial?.reference || "",
     recommendation: initial?.recommendation || "",
     correctiveAction: initial?.correctiveAction || "",
-    resolvedMethod: initial?.resolvedMethod || "",
+    resolvedMethod: initial ? initial.resolvedMethod || "" : "Memperbaiki dan mengganti",
     feedbackNote: initial?.feedbackNote || "",
     feedbackDate: initial?.feedbackDate || "",
     pic: initial?.pic || "",

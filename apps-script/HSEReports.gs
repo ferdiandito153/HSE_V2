@@ -161,13 +161,19 @@ function hseReportEnsureSchemas_() {
       "signature4",
       "signature5",
       "created_at",
-      "updated_at"
+      "updated_at",
+      "reported_by_name"
     ]
   };
 
   Object.keys(schemas).forEach(function (table) {
     var existing = HSE.SCHEMA[table];
-    if (existing && existing.join("|") !== schemas[table].join("|")) {
+    var legacy = table === "HSE_REPORT_DETAILS" ? schemas[table].slice(0, -1) : null;
+    if (
+      existing &&
+      existing.join("|") !== schemas[table].join("|") &&
+      (!legacy || existing.join("|") !== legacy.join("|"))
+    ) {
       throw err_("SCHEMA", "Header definition mismatch: " + table);
     }
     HSE.SCHEMA[table] = schemas[table];
@@ -200,6 +206,7 @@ function hseReportNormalize_(input) {
     "material",
     "heavyEquipment",
     "witness",
+    "reportedBy",
     "chronology",
     "humanLoss",
     "equipmentLoss",
@@ -265,6 +272,7 @@ function hseReportEncode_(eventId, report, existing, now) {
     material: report.material,
     heavy_equipment: report.heavyEquipment,
     witness: report.witness,
+    reported_by_name: report.reportedBy,
     chronology: report.chronology,
     human_loss: report.humanLoss,
     equipment_loss: report.equipmentLoss,
@@ -298,6 +306,7 @@ function hseReportDecode_(event, detail) {
       material: "",
       heavyEquipment: "",
       witness: "",
+      reportedBy: "",
       chronology: String(event.description || ""),
       humanLoss: "",
       equipmentLoss: "",
@@ -337,6 +346,7 @@ function hseReportDecode_(event, detail) {
     material: String(detail.material || ""),
     heavyEquipment: String(detail.heavy_equipment || ""),
     witness: String(detail.witness || ""),
+    reportedBy: String(detail.reported_by_name || ""),
     chronology: String(detail.chronology || ""),
     humanLoss: String(detail.human_loss || ""),
     equipmentLoss: String(detail.equipment_loss || ""),
@@ -381,8 +391,19 @@ function setupHSEReportSheets() {
     if (sheet.getLastRow() === 0) {
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     } else {
-      var existing = sheet.getRange(1, 1, 1, headers.length).getValues()[0].map(String);
-      if (existing.join("|") !== headers.join("|")) {
+      var existingColumnCount = sheet.getLastColumn();
+      var existing = sheet
+        .getRange(1, 1, 1, existingColumnCount)
+        .getValues()[0]
+        .map(String);
+      var legacy = table === "HSE_REPORT_DETAILS" ? headers.slice(0, -1) : null;
+      if (existing.join("|") === headers.join("|")) {
+        // Sheet already uses the latest schema.
+      } else if (legacy && existing.join("|") === legacy.join("|")) {
+        sheet
+          .getRange(1, existingColumnCount + 1, 1, 1)
+          .setValue(headers[headers.length - 1]);
+      } else {
         throw err_("SCHEMA", "Header mismatch: " + table);
       }
     }

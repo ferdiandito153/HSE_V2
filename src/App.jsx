@@ -8,6 +8,8 @@ import Login from "./pages/login.jsx";
 import Dashboard from "./components/Dashboard.jsx";
 import HSEReports from "./pages/HSEReports.jsx";
 import SafetyInspection from "./pages/SafetyInspection.jsx";
+import FormTracking from "./pages/FormTracking.jsx";
+import AuditDocument from "./pages/AuditDocument.jsx";
 import APAR from "./pages/APAR.jsx";
 import RiksaUji from "./pages/RiksaUji.jsx";
 import HIRADC from "./pages/HIRADC.jsx";
@@ -24,6 +26,8 @@ import { canAccessPage } from "./utils/permissions.js";
 const PAGE_COMPONENTS = {
   reports: HSEReports,
   inspection: SafetyInspection,
+  tracking: FormTracking,
+  auditDocuments: AuditDocument,
   apar: APAR,
   riksa: RiksaUji,
   hiradc: HIRADC,

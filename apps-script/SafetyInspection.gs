@@ -301,7 +301,8 @@ function safetyInspectionStorePhoto_(photo, type, createdFiles) {
   }
 
   var encoded = String(photo.data || "");
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length > 950000) {
+  var maxEncodedLength = Math.ceil((700 * 1024) / 3) * 4;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length > maxEncodedLength) {
     throw err_("VALIDATION", "Photo must be smaller than 700 KB");
   }
 
