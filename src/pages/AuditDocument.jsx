@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Download, RefreshCw, Upload } from "lucide-react";
+import { ChevronRight, Download, Folder, FolderPlus, RefreshCw, Upload } from "lucide-react";
 import { api } from "../api";
 import { formatDateTime } from "../utils/formatters";
 
@@ -31,13 +31,35 @@ function readFileAsBase64(file) {
   });
 }
 
+function getFolderPath(folders, folderId) {
+  const foldersById = new Map(folders.map((folder) => [String(folder.folder_id), folder]));
+  const path = [];
+  const visited = new Set();
+  let currentId = String(folderId || "");
+
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const folder = foldersById.get(currentId);
+    if (!folder) break;
+    path.push(folder);
+    currentId = String(folder.parent_folder_id || "");
+  }
+
+  return path.reverse();
+}
+
 export default function AuditDocument({ token, notify }) {
   const [documents, setDocuments] = useState([]);
+  const [folders, setFolders] = useState([]);
+  const [currentFolderId, setCurrentFolderId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingFolder, setSavingFolder] = useState(false);
   const [downloadingId, setDownloadingId] = useState("");
   const [error, setError] = useState("");
   const [file, setFile] = useState(null);
+  const [showFolderForm, setShowFolderForm] = useState(false);
+  const [folderName, setFolderName] = useState("");
   const [form, setForm] = useState({
     title: "",
     category: "",
@@ -48,11 +70,15 @@ export default function AuditDocument({ token, notify }) {
   const loadDocuments = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await api("audit.documents.list", {}, token);
-      if (!Array.isArray(result)) {
-        throw new Error("Format daftar Audit Document dari backend tidak valid.");
+      const [documentResult, folderResult] = await Promise.all([
+        api("audit.documents.list", {}, token),
+        api("audit.folders.list", {}, token),
+      ]);
+      if (!Array.isArray(documentResult) || !Array.isArray(folderResult)) {
+        throw new Error("Format daftar folder atau dokumen audit dari backend tidak valid.");
       }
-      setDocuments(result);
+      setDocuments(documentResult);
+      setFolders(folderResult);
       setError("");
     } catch (loadError) {
       setError(loadError.message);
@@ -100,6 +126,7 @@ export default function AuditDocument({ token, notify }) {
       const fileData = await readFileAsBase64(file);
       const saved = await api("audit.document.upload", {
         ...form,
+        folder_id: currentFolderId,
         fileName: file.name,
         mimeType: file.type,
         fileData,
@@ -121,6 +148,35 @@ export default function AuditDocument({ token, notify }) {
       setError(uploadError.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function createFolder(event) {
+    event.preventDefault();
+    const name = folderName.trim();
+    if (!name) {
+      setError("Nama folder wajib diisi.");
+      return;
+    }
+
+    setSavingFolder(true);
+    setError("");
+    try {
+      const created = await api("audit.folder.create", {
+        name,
+        parent_folder_id: currentFolderId,
+      }, token);
+      if (!created?.folder_id) {
+        throw new Error("Backend tidak mengembalikan folder yang tersimpan.");
+      }
+      setFolders((current) => [...current, created]);
+      setFolderName("");
+      setShowFolderForm(false);
+      if (notify) notify(`Folder "${created.name}" berhasil dibuat.`);
+    } catch (createError) {
+      setError(createError.message);
+    } finally {
+      setSavingFolder(false);
     }
   }
 
@@ -150,6 +206,20 @@ export default function AuditDocument({ token, notify }) {
     }
   }
 
+  const currentFolder = folders.find((folder) => String(folder.folder_id) === currentFolderId) || null;
+  const folderPath = getFolderPath(folders, currentFolderId);
+  const childFolders = folders.filter((folder) => (
+    String(folder.parent_folder_id || "") === currentFolderId
+  ));
+  const currentDocuments = documents.filter((document) => (
+    String(document.folder_id || "") === currentFolderId
+  ));
+  const folderCounts = documents.reduce((counts, document) => {
+    const folderId = String(document.folder_id || "");
+    counts[folderId] = (counts[folderId] || 0) + 1;
+    return counts;
+  }, {});
+
   return (
     <>
       <div className="page-heading">
@@ -163,11 +233,101 @@ export default function AuditDocument({ token, notify }) {
         </button>
       </div>
 
+      <section className="table-card audit-folder-browser">
+        <div className="audit-folder-heading">
+          <div>
+            <b>Folder dokumen audit</b>
+            <p className="muted">Buat folder dan subfolder untuk mengelompokkan dokumen.</p>
+          </div>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => {
+              setShowFolderForm((open) => !open);
+              setFolderName("");
+              setError("");
+            }}
+          >
+            <FolderPlus size={15} /> Buat Folder
+          </button>
+        </div>
+
+        <nav className="audit-folder-breadcrumbs" aria-label="Lokasi folder">
+          <button type="button" onClick={() => setCurrentFolderId("")}>Folder utama</button>
+          {folderPath.map((folder) => (
+            <span key={folder.folder_id}>
+              <ChevronRight size={14} />
+              <button
+                type="button"
+                onClick={() => setCurrentFolderId(String(folder.folder_id))}
+              >
+                {folder.name}
+              </button>
+            </span>
+          ))}
+        </nav>
+
+        {showFolderForm && (
+          <form className="audit-folder-create" onSubmit={createFolder}>
+            <label htmlFor="audit-folder-name">Nama folder baru</label>
+            <div>
+              <input
+                id="audit-folder-name"
+                value={folderName}
+                onChange={(event) => setFolderName(event.target.value)}
+                maxLength={100}
+                placeholder={currentFolder ? `Subfolder di ${currentFolder.name}` : "Contoh: Audit Internal"}
+                required
+              />
+              <button type="submit" className="primary-btn compact" disabled={savingFolder}>
+                <FolderPlus size={15} /> {savingFolder ? "Membuat..." : "Simpan Folder"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {error && <div className="hiradc-upload-error" role="alert">{error}</div>}
+        {loading ? (
+          <p className="audit-folder-empty">Memuat folder...</p>
+        ) : childFolders.length ? (
+          <div className="audit-folder-grid">
+            {childFolders.map((folder) => (
+              <button
+                type="button"
+                className="audit-folder-card"
+                key={folder.folder_id}
+                onClick={() => {
+                  setCurrentFolderId(String(folder.folder_id));
+                  setShowFolderForm(false);
+                  setError("");
+                }}
+              >
+                <Folder size={20} />
+                <span>
+                  <b>{folder.name}</b>
+                  <small>{folderCounts[String(folder.folder_id)] || 0} dokumen</small>
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="audit-folder-empty">
+            {currentFolder
+              ? "Belum ada subfolder. Buat folder baru untuk menambahkan tingkat berikutnya."
+              : "Belum ada folder. Buat folder pertama untuk mulai mengelompokkan dokumen."}
+          </p>
+        )}
+      </section>
+
       <section className="table-card audit-document-upload">
         <div className="table-toolbar">
           <div>
             <b>Upload dokumen audit</b>
-            <p className="muted">File disimpan privat di Google Drive · maksimal 8 MB</p>
+            <p className="muted">
+              Tujuan: {folderPath.map((folder) => folder.name).join(" / ") || "Folder utama"}
+              {" · "}File privat di Google Drive · maksimal 8 MB
+            </p>
           </div>
         </div>
         <form onSubmit={uploadDocument}>
@@ -219,7 +379,6 @@ export default function AuditDocument({ token, notify }) {
               />
             </label>
           </div>
-          {error && <div className="hiradc-upload-error" role="alert">{error}</div>}
           <div className="form-actions">
             <button type="submit" className="primary-btn compact" disabled={saving}>
               <Upload size={15} /> {saving ? "Mengunggah..." : "Upload Dokumen"}
@@ -231,16 +390,10 @@ export default function AuditDocument({ token, notify }) {
       <section className="table-card">
         <div className="table-toolbar">
           <div>
-            <b>Dokumen audit tersimpan</b>
-            <p className="muted">{documents.length} dokumen</p>
+            <b>Dokumen di folder ini</b>
+            <p className="muted">{currentDocuments.length} dokumen</p>
           </div>
         </div>
-        {error && !documents.length && (
-          <div className="riksa-api-alert" role="alert">
-            <span>Gagal memuat dokumen: {error}</span>
-            <button type="button" className="secondary-btn" onClick={loadDocuments} disabled={loading}>Coba lagi</button>
-          </div>
-        )}
         <div className="table-wrap">
           <table>
             <thead>
@@ -257,9 +410,9 @@ export default function AuditDocument({ token, notify }) {
             <tbody>
               {loading ? (
                 <tr><td colSpan={7} className="table-empty">Memuat dokumen...</td></tr>
-              ) : documents.length === 0 ? (
-                <tr><td colSpan={7} className="table-empty">Belum ada dokumen audit.</td></tr>
-              ) : documents.map((document) => (
+              ) : currentDocuments.length === 0 ? (
+                <tr><td colSpan={7} className="table-empty">Belum ada dokumen di folder ini.</td></tr>
+              ) : currentDocuments.map((document) => (
                 <tr key={document.document_id}>
                   <td>{document.title}</td>
                   <td>{document.category}</td>
@@ -282,7 +435,6 @@ export default function AuditDocument({ token, notify }) {
             </tbody>
           </table>
         </div>
-        {error && documents.length > 0 && <div className="hiradc-upload-error" role="alert">{error}</div>}
       </section>
     </>
   );

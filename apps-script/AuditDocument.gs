@@ -1,7 +1,7 @@
 var HSE = typeof HSE === "undefined" ? { SCHEMA: {} } : HSE;
 HSE.SCHEMA = HSE.SCHEMA || {};
-
 var AUDIT_DOCUMENT_TABLE = "AUDIT_DOCUMENTS";
+var AUDIT_DOCUMENT_FOLDERS_TABLE = "AUDIT_DOCUMENT_FOLDERS";
 var AUDIT_DOCUMENT_FOLDER_PROPERTY = "AUDIT_DOCUMENT_FOLDER_ID";
 var AUDIT_DOCUMENT_MAX_BYTES = 8 * 1024 * 1024;
 var AUDIT_DOCUMENT_MIME_TYPES = {
@@ -23,6 +23,82 @@ var AuditDocumentAPI = {
         return String(right.audit_date).localeCompare(String(left.audit_date)) ||
           String(right.uploaded_at).localeCompare(String(left.uploaded_at));
       });
+  },
+
+  listFolders: function () {
+    auditDocumentEnsureSchema_();
+    return DB.all(AUDIT_DOCUMENT_FOLDERS_TABLE)
+      .map(auditDocumentFolderDecode_)
+      .sort(function (left, right) {
+        return left.name.localeCompare(right.name);
+      });
+  },
+
+  createFolder: function (payload, user) {
+    auditDocumentEnsureSchema_();
+    if (!user || ["ADMIN", "HSE"].indexOf(String(user.role)) < 0) {
+      throw err_("FORBIDDEN", "Only HSE or an admin can create audit folders");
+    }
+
+    payload = payload || {};
+    var name = String(payload.name || "").trim();
+    var parentFolderId = String(payload.parent_folder_id || "").trim();
+    if (!name) throw err_("VALIDATION", "Folder name is required");
+    if (name.length > 100 || /[\\/]/.test(name) || name === "." || name === "..") {
+      throw err_("VALIDATION", "Folder name must be 1-100 characters and cannot contain slashes");
+    }
+
+    var parentMatches = parentFolderId
+      ? DB.find(AUDIT_DOCUMENT_FOLDERS_TABLE, "folder_id", parentFolderId)
+      : [];
+    if (parentFolderId && parentMatches.length !== 1) {
+      throw err_("NOT_FOUND", "Parent audit folder was not found");
+    }
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) {
+      throw err_("BUSY", "Another audit folder operation is in progress. Try again shortly.");
+    }
+
+    var driveFolder = null;
+    var persisted = false;
+    try {
+      var duplicate = DB.all(AUDIT_DOCUMENT_FOLDERS_TABLE).some(function (folder) {
+        return String(folder.parent_folder_id || "") === parentFolderId &&
+          String(folder.name || "").toLowerCase() === name.toLowerCase();
+      });
+      if (duplicate) throw err_("DUPLICATE", "A folder with this name already exists here");
+
+      var parentDriveFolder = parentFolderId
+        ? DriveApp.getFolderById(String(parentMatches[0].drive_folder_id))
+        : auditDocumentEnsureDriveRoot_();
+      driveFolder = parentDriveFolder.createFolder(name);
+      var record = {
+        folder_id: "AUF-" + Utilities.getUuid(),
+        name: name,
+        parent_folder_id: parentFolderId,
+        drive_folder_id: driveFolder.getId(),
+        created_by: user.user_id,
+        created_at: new Date().toISOString()
+      };
+      DB.add(AUDIT_DOCUMENT_FOLDERS_TABLE, record);
+      persisted = true;
+      Audit.write(user.user_id, "AUDIT_DOCUMENT_FOLDER", "CREATE", record.folder_id, {
+        name: name,
+        parent_folder_id: parentFolderId
+      });
+      return auditDocumentFolderDecode_(record);
+    } catch (error) {
+      if (driveFolder && !persisted) {
+        try {
+          driveFolder.setTrashed(true);
+        } catch (cleanupError) {
+          console.error("Could not clean up an incomplete audit folder:", cleanupError);
+        }
+      }
+      throw error;
+    } finally {
+      lock.releaseLock();
+    }
   },
 
   get: function (payload) {
@@ -57,11 +133,21 @@ var AuditDocumentAPI = {
     try {
       var folderId = PropertiesService.getScriptProperties()
         .getProperty(AUDIT_DOCUMENT_FOLDER_PROPERTY);
-      if (!folderId) {
-        throw err_("SETUP", "Run setupAuditDocumentSheets() before uploading audit documents");
+      var targetFolderId = String(upload.folderId || "");
+      var targetFolder;
+      if (targetFolderId) {
+        var folderMatches = DB.find(AUDIT_DOCUMENT_FOLDERS_TABLE, "folder_id", targetFolderId);
+        if (folderMatches.length !== 1) {
+          throw err_("NOT_FOUND", "Audit document folder was not found");
+        }
+        targetFolder = DriveApp.getFolderById(String(folderMatches[0].drive_folder_id));
+      } else {
+        targetFolder = folderId
+          ? DriveApp.getFolderById(folderId)
+          : auditDocumentEnsureDriveRoot_();
       }
 
-      file = DriveApp.getFolderById(folderId).createFile(
+      file = targetFolder.createFile(
         Utilities.newBlob(upload.bytes, upload.mimeType, upload.fileName)
       );
       var now = new Date().toISOString();
@@ -74,6 +160,7 @@ var AuditDocumentAPI = {
         file_name: upload.fileName,
         mime_type: upload.mimeType,
         drive_file_id: file.getId(),
+        folder_id: targetFolderId,
         uploaded_by: user.user_id,
         uploaded_at: now
       };
@@ -101,7 +188,7 @@ var AuditDocumentAPI = {
 };
 
 function auditDocumentEnsureSchema_() {
-  var headers = [
+  var documentHeaders = [
     "document_id",
     "title",
     "category",
@@ -111,26 +198,48 @@ function auditDocumentEnsureSchema_() {
     "mime_type",
     "drive_file_id",
     "uploaded_by",
-    "uploaded_at"
+    "uploaded_at",
+    "folder_id"
   ];
-  if (HSE.SCHEMA[AUDIT_DOCUMENT_TABLE] &&
-      HSE.SCHEMA[AUDIT_DOCUMENT_TABLE].join("|") !== headers.join("|")) {
-    throw err_("SCHEMA", "Header definition mismatch: " + AUDIT_DOCUMENT_TABLE);
+  var folderHeaders = [
+    "folder_id",
+    "name",
+    "parent_folder_id",
+    "drive_folder_id",
+    "created_by",
+    "created_at"
+  ];
+  auditDocumentEnsureTable_(AUDIT_DOCUMENT_TABLE, documentHeaders);
+  auditDocumentEnsureTable_(AUDIT_DOCUMENT_FOLDERS_TABLE, folderHeaders);
+}
+
+function auditDocumentEnsureTable_(tableName, headers) {
+  var schema = HSE.SCHEMA[tableName];
+  if (schema && !auditDocumentIsHeaderPrefix_(schema, headers)) {
+    throw err_("SCHEMA", "Header definition mismatch: " + tableName);
   }
-  HSE.SCHEMA[AUDIT_DOCUMENT_TABLE] = headers;
+  HSE.SCHEMA[tableName] = headers;
 
   var spreadsheet = ss_();
-  var sheet = spreadsheet.getSheetByName(AUDIT_DOCUMENT_TABLE) ||
-    spreadsheet.insertSheet(AUDIT_DOCUMENT_TABLE);
-  if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-  } else {
-    var currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
-    if (currentHeaders.join("|") !== headers.join("|")) {
-      throw err_("SCHEMA", "Header mismatch: " + AUDIT_DOCUMENT_TABLE);
-    }
+  var sheet = spreadsheet.getSheetByName(tableName) || spreadsheet.insertSheet(tableName);
+  var lastColumn = sheet.getLastColumn();
+  var currentHeaders = lastColumn
+    ? sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(String)
+    : [];
+  if (currentHeaders.length && !auditDocumentIsHeaderPrefix_(currentHeaders, headers)) {
+    throw err_("SCHEMA", "Header mismatch: " + tableName);
+  }
+  if (currentHeaders.length < headers.length) {
+    sheet.getRange(1, currentHeaders.length + 1, 1, headers.length - currentHeaders.length)
+      .setValues([headers.slice(currentHeaders.length)]);
   }
   sheet.setFrozenRows(1);
+}
+
+function auditDocumentIsHeaderPrefix_(existing, expected) {
+  return existing.length <= expected.length && existing.every(function (header, index) {
+    return String(header) === expected[index];
+  });
 }
 
 function auditDocumentNormalize_(payload) {
@@ -139,6 +248,7 @@ function auditDocumentNormalize_(payload) {
   var category = String(payload.category || "").trim();
   var auditDate = String(payload.auditDate || "").trim();
   var notes = String(payload.notes || "").trim();
+  var folderId = String(payload.folder_id || "").trim();
   if (!title || !category || !auditDate || !payload.fileData) {
     throw err_("VALIDATION", "title, category, auditDate, and fileData are required");
   }
@@ -170,6 +280,7 @@ function auditDocumentNormalize_(payload) {
     category: category,
     auditDate: auditDate,
     notes: notes,
+    folderId: folderId,
     fileName: fileName,
     mimeType: mimeType,
     bytes: bytes
@@ -185,9 +296,29 @@ function auditDocumentDecode_(record) {
     notes: String(record.notes || ""),
     file_name: String(record.file_name || ""),
     mime_type: String(record.mime_type || ""),
+    folder_id: String(record.folder_id || ""),
     uploaded_by: String(record.uploaded_by || ""),
     uploaded_at: record.uploaded_at || ""
   };
+}
+
+function auditDocumentFolderDecode_(record) {
+  return {
+    folder_id: String(record.folder_id || ""),
+    name: String(record.name || ""),
+    parent_folder_id: String(record.parent_folder_id || ""),
+    created_at: record.created_at || ""
+  };
+}
+
+function auditDocumentEnsureDriveRoot_() {
+  var properties = PropertiesService.getScriptProperties();
+  var folderId = properties.getProperty(AUDIT_DOCUMENT_FOLDER_PROPERTY);
+  if (folderId) return DriveApp.getFolderById(folderId);
+
+  var folder = DriveApp.createFolder("HSE Audit Documents");
+  properties.setProperty(AUDIT_DOCUMENT_FOLDER_PROPERTY, folder.getId());
+  return folder;
 }
 
 function auditDocumentDateOnly_(value) {
@@ -200,12 +331,7 @@ function auditDocumentDateOnly_(value) {
 
 function setupAuditDocumentSheets() {
   auditDocumentEnsureSchema_();
-  var properties = PropertiesService.getScriptProperties();
-  var folderId = properties.getProperty(AUDIT_DOCUMENT_FOLDER_PROPERTY);
-  if (!folderId) {
-    var folder = DriveApp.createFolder("HSE Audit Documents");
-    properties.setProperty(AUDIT_DOCUMENT_FOLDER_PROPERTY, folder.getId());
-  }
+  auditDocumentEnsureDriveRoot_();
   return {
     success: true,
     sheets: [AUDIT_DOCUMENT_TABLE],

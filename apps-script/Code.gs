@@ -41,6 +41,18 @@ function doPost(e) {
       return out_({ success: true, data: Auth.logout(token, logoutUser) });
     }
 
+    if (action === "audit.folders.list") {
+      var folderListUser = Auth.require(token);
+      Access.check(folderListUser, "audit.documents.list");
+      return out_({ success: true, data: AuditDocumentAPI.listFolders() });
+    }
+
+    if (action === "audit.folder.create") {
+      var folderCreateUser = Auth.require(token);
+      Access.check(folderCreateUser, "audit.document.upload");
+      return out_({ success: true, data: AuditDocumentAPI.createFolder(payload, folderCreateUser) });
+    }
+
     if (action === "apar.inspection.photo") {
       var photoUser = Auth.require(token);
       Access.check(photoUser, "apar.list");
