@@ -8475,3 +8475,40 @@ td { color: #626f66; }
 }
 
 .ext-footer-credit { margin: 6px auto 0; max-width: 480px; color: rgba(255,255,255,.25); font-size: 9px; text-align: center; } .ext-footer-credit b { color: rgba(255,255,255,.4); }
+
+/* -- Dashboard Tracking Section ----------------------------------- */
+.dashboard-tracking { margin-bottom: 24px; }
+.dashboard-tracking-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+.dashboard-tracking-header h2 { margin:5px 0 4px; color:#2c4034; font:800 18px Manrope,sans-serif; }
+.dashboard-tracking-header p { margin:0; color:var(--muted); font-size:11px; }
+.dashboard-tracking-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.dashboard-tracking-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+.dashboard-tracking-tab { display:flex; flex-direction:column; align-items:center; gap:5px; padding:14px 10px; background:#fff; border:1.5px solid var(--line); border-radius:12px; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; text-align:center; }
+.dashboard-tracking-tab .tracking-tab-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:9px; color:#fff; }
+.tracking-tab-all .tracking-tab-icon   { background:#4a9568; }
+.tracking-tab-hse .tracking-tab-icon   { background:#c0392b; }
+.tracking-tab-inspection .tracking-tab-icon { background:#e67e22; }
+.tracking-tab-apar .tracking-tab-icon  { background:#27ae60; }
+.dashboard-tracking-tab .tracking-tab-label { color:#627068; font-size:10px; font-weight:700; }
+.dashboard-tracking-tab .tracking-tab-count { color:#1a2e22; font:800 20px Manrope,sans-serif; }
+.dashboard-tracking-tab.active { border-color:#4a9568; background:#f5faf6; box-shadow:0 0 0 1px #d8ead9; }
+.dashboard-tracking-tab:hover { background:#f8fbf8; border-color:#9dbda7; }
+.dashboard-tracking-table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--line); background:#fff; }
+.dashboard-tracking-table { width:100%; min-width:900px; border-collapse:collapse; font-size:10px; }
+.dashboard-tracking-table th { padding:10px 12px; background:#f5faf6; color:#3d5247; font-weight:700; text-align:left; border-bottom:1px solid var(--line); font-size:9px; letter-spacing:.4px; text-transform:uppercase; }
+.dashboard-tracking-table td { padding:10px 12px; border-bottom:1px solid #f0f4f1; vertical-align:middle; }
+.tracking-row:last-child td { border-bottom:none; }
+.tracking-row:hover td { background:#f8fbf8; }
+.tracking-no { color:#627068; font-size:9px; font-weight:700; white-space:nowrap; }
+.tracking-date { white-space:nowrap; color:#35463b; }
+.tracking-title { max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1a2e22; font-weight:600; }
+.tracking-source-badge { display:inline-block; padding:3px 8px; border-radius:20px; font-size:8px; font-weight:800; white-space:nowrap; letter-spacing:.3px; }
+.tracking-badge-hse        { background:#fdf0ef; color:#c0392b; }
+.tracking-badge-inspection { background:#fef4ec; color:#d35400; }
+.tracking-badge-apar       { background:#edf7f1; color:#1e8449; }
+.tracking-status { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:20px; font-size:8px; font-weight:800; white-space:nowrap; }
+.tracking-status.closed   { background:#edf7f1; color:#1e8449; }
+.tracking-status.progress { background:#fff4df; color:#ad7a20; }
+.tracking-status.open     { background:#fff0ee; color:#c0392b; }
+.dashboard-tracking-footer { margin-top:8px; color:var(--muted); font-size:9px; text-align:right; }
+@media (max-width:720px) { .dashboard-tracking-summary { grid-template-columns:repeat(2,1fr); } }

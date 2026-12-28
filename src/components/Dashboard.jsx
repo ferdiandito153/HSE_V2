@@ -12,6 +12,10 @@ import {
   Gauge,
   RefreshCw,
   Shield,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  ExternalLink,
 } from "lucide-react";
 import { api } from "../api";
 import { SafetyActivityTimeline } from "./SafetyWidgets";
@@ -154,6 +158,12 @@ export default function Dashboard({ user, token, onNavigate }) {
   const [loadingReports, setLoadingReports] = useState(true);
   const [reportError, setReportError] = useState("");
 
+  // Submission tracking state
+  const [inspections, setInspections] = useState([]);
+  const [aparData, setAparData] = useState({ equipment: [], schedules: [] });
+  const [loadingTracking, setLoadingTracking] = useState(true);
+  const [trackingTab, setTrackingTab] = useState("all"); // "all"|"hse"|"inspection"|"apar"
+
   useEffect(() => {
     const intervalId = window.setInterval(() => setClockNow(new Date()), 1000);
     return () => window.clearInterval(intervalId);
@@ -176,14 +186,116 @@ export default function Dashboard({ user, token, onNavigate }) {
     }
   }, [token]);
 
+  const loadTracking = useCallback(async () => {
+    setLoadingTracking(true);
+    try {
+      const [inspResult, aparResult] = await Promise.allSettled([
+        api("safety.inspection.list", {}, token),
+        api("apar.list", {}, token),
+      ]);
+      if (inspResult.status === "fulfilled" && Array.isArray(inspResult.value)) {
+        setInspections(inspResult.value);
+      }
+      if (aparResult.status === "fulfilled" && aparResult.value?.schedules) {
+        setAparData({
+          equipment: aparResult.value.equipment || [],
+          schedules: aparResult.value.schedules || [],
+        });
+      }
+    } catch (_) {
+      // non-critical — tracking degrades gracefully
+    } finally {
+      setLoadingTracking(false);
+    }
+  }, [token]);
+
   useEffect(() => {
     loadReports();
-  }, [loadReports]);
+    loadTracking();
+  }, [loadReports, loadTracking]);
 
   const calendar = useMemo(
     () => getMonthlySafetyCalendar(reports, selectedMonth),
     [reports, selectedMonth]
   );
+
+  // Build unified submission feed from all sources
+  const submissionFeed = useMemo(() => {
+    const items = [];
+
+    // HSE Reports
+    reports.forEach((r) => {
+      const types = Array.isArray(r.report?.reportTypes) ? r.report.reportTypes : [];
+      items.push({
+        id: r.event_id,
+        source: "HSE Report",
+        sourceKey: "hse",
+        date: r.report?.occurrenceDate || r.event_date || "",
+        title: types.length ? types.join(", ").toUpperCase() : "HSE Report",
+        detail: r.report?.chronology || r.report?.description || "—",
+        location: r.report?.location || "—",
+        department: r.report?.department || "—",
+        submittedBy: r.report?.reportedBy || "—",
+        status: r.status || "OPEN",
+        no: r.event_no || r.event_id,
+      });
+    });
+
+    // Safety Inspection
+    inspections.filter((i) => !i.inspection_id?.startsWith("SEED-")).forEach((i) => {
+      items.push({
+        id: i.inspection_id,
+        source: "Safety Inspection",
+        sourceKey: "inspection",
+        date: i.date || "",
+        title: i.finding || "Temuan Inspeksi",
+        detail: i.finding || "—",
+        location: i.area || "—",
+        department: i.department || "—",
+        submittedBy: i.inspector || "—",
+        status: i.status || "OPEN",
+        no: i.inspection_no || i.inspection_id,
+      });
+    });
+
+    // APAR schedules with actual_date (completed inspections)
+    const equipMap = {};
+    aparData.equipment.forEach((e) => { equipMap[String(e.equipment_id)] = e; });
+    aparData.schedules
+      .filter((s) => s.actual_date)
+      .forEach((s) => {
+        const eq = equipMap[String(s.equipment_id)] || {};
+        items.push({
+          id: s.schedule_id,
+          source: "APAR",
+          sourceKey: "apar",
+          date: s.actual_date || "",
+          title: `Pemeriksaan APAR ${eq.equipment_no || ""}`,
+          detail: s.actual_notes || `Kondisi: ${s.condition_status || "—"}`,
+          location: eq.actual_location || "—",
+          department: eq.actual_location || "—",
+          submittedBy: eq.responsible_person || "—",
+          status: s.condition_status === "Rusak / Damaged" ? "OPEN"
+            : s.condition_status === "Expire" ? "OPEN" : "CLOSED",
+          no: eq.equipment_no || s.schedule_id,
+        });
+      });
+
+    // Sort newest first
+    return items.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  }, [reports, inspections, aparData]);
+
+  const filteredFeed = useMemo(() => {
+    if (trackingTab === "all") return submissionFeed;
+    return submissionFeed.filter((item) => item.sourceKey === trackingTab);
+  }, [submissionFeed, trackingTab]);
+
+  const feedCounts = useMemo(() => ({
+    all: submissionFeed.length,
+    hse: submissionFeed.filter((i) => i.sourceKey === "hse").length,
+    inspection: submissionFeed.filter((i) => i.sourceKey === "inspection").length,
+    apar: submissionFeed.filter((i) => i.sourceKey === "apar").length,
+  }), [submissionFeed]);
   const displayedHiradcRisks = hiradcRisks.map((risk) => ({
     ...risk,
     count: showDummyDashboard ? risk.count : 0,
@@ -497,6 +609,115 @@ export default function Dashboard({ user, token, onNavigate }) {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="dashboard-tracking" aria-label="Form submission tracking">
+        <div className="dashboard-tracking-header">
+          <div>
+            <span className="section-kicker">TRACKING</span>
+            <h2>Riwayat Form &amp; Laporan</h2>
+            <p>Semua laporan yang masuk dari HSE Reports, Safety Inspection, dan APAR.</p>
+          </div>
+          <div className="dashboard-tracking-actions">
+            <button
+              type="button"
+              className="secondary-btn"
+              onClick={() => { loadReports(); loadTracking(); }}
+              disabled={loadingReports || loadingTracking}
+              aria-label="Muat ulang data"
+            >
+              <RefreshCw size={14} className={(loadingReports || loadingTracking) ? "refreshing" : ""} />
+              {(loadingReports || loadingTracking) ? "Memuat..." : "Refresh"}
+            </button>
+            <a
+              href="#/form"
+              className="secondary-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={14} /> Buka Form Operator
+            </a>
+          </div>
+        </div>
+
+        {/* Summary cards */}
+        <div className="dashboard-tracking-summary">
+          {[
+            { key: "all",        label: "Semua",             icon: Activity,       color: "all" },
+            { key: "hse",        label: "HSE Report",        icon: FileText,       color: "hse" },
+            { key: "inspection", label: "Safety Inspection", icon: ClipboardCheck, color: "inspection" },
+            { key: "apar",       label: "APAR",              icon: Flame,          color: "apar" },
+          ].map(({ key, label, icon: Icon, color }) => (
+            <button
+              key={key}
+              type="button"
+              className={`dashboard-tracking-tab${trackingTab === key ? " active" : ""} tracking-tab-${color}`}
+              onClick={() => setTrackingTab(key)}
+              aria-pressed={trackingTab === key}
+            >
+              <span className="tracking-tab-icon"><Icon size={16} /></span>
+              <span className="tracking-tab-label">{label}</span>
+              <b className="tracking-tab-count">
+                {loadingReports || loadingTracking ? "—" : feedCounts[key]}
+              </b>
+            </button>
+          ))}
+        </div>
+
+        {/* Table */}
+        <div className="dashboard-tracking-table-wrap">
+          <table className="dashboard-tracking-table">
+            <thead>
+              <tr>
+                <th>No. / ID</th>
+                <th>Tanggal</th>
+                <th>Sumber</th>
+                <th>Judul / Temuan</th>
+                <th>Lokasi / Area</th>
+                <th>Department</th>
+                <th>Pelapor</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(loadingReports || loadingTracking) ? (
+                <tr><td colSpan={8} className="table-empty">Memuat data...</td></tr>
+              ) : filteredFeed.length === 0 ? (
+                <tr><td colSpan={8} className="table-empty">Belum ada data yang masuk.</td></tr>
+              ) : filteredFeed.map((item) => (
+                <tr key={item.id} className={`tracking-row tracking-row-${item.sourceKey}`}>
+                  <td className="tracking-no">{item.no}</td>
+                  <td className="tracking-date">
+                    {item.date ? item.date.split("-").reverse().join("/") : "—"}
+                  </td>
+                  <td>
+                    <span className={`tracking-source-badge tracking-badge-${item.sourceKey}`}>
+                      {item.source}
+                    </span>
+                  </td>
+                  <td className="tracking-title">{item.title}</td>
+                  <td>{item.location}</td>
+                  <td>{item.department}</td>
+                  <td>{item.submittedBy}</td>
+                  <td>
+                    <span className={`tracking-status ${item.status === "CLOSED" ? "closed" : item.status === "IN PROGRESS" ? "progress" : "open"}`}>
+                      {item.status === "CLOSED"
+                        ? <><CheckCircle2 size={11} /> Selesai</>
+                        : item.status === "IN PROGRESS"
+                          ? <><Clock size={11} /> Proses</>
+                          : <><XCircle size={11} /> Open</>}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {filteredFeed.length > 0 && (
+          <p className="dashboard-tracking-footer">
+            Menampilkan {filteredFeed.length} entri · diurutkan dari terbaru
+          </p>
+        )}
       </section>
 
       <div className="section-head quick-head">
