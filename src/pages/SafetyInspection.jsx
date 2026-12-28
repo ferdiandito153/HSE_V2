@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   CalendarDays,
   Camera,
   ClipboardCheck,
@@ -263,10 +264,12 @@ function FindingDetail({ finding, onClose, onEdit, token, user }) {
   );
 }
 
-function InspectionField({ label, value, onChange, type = "text", required = false, wide = false, maxLength, list }) {
+function InspectionField({ label, value, onChange, type = "text", required = false, wide = false, maxLength, list, fieldError }) {
   const listAttrs = list ? { list } : {};
+  const isWarn = fieldError === "warn";
+  const isError = fieldError && fieldError !== "warn";
   return (
-    <label className={`incident-input-field${wide ? " wide" : ""}`}>
+    <label className={`incident-input-field${wide ? " wide" : ""}${isError ? " ext-field--error" : isWarn ? " ext-field--warn" : ""}`}>
       <span>{label}{required ? " *" : ""}</span>
       {type === "textarea" ? (
         <textarea
@@ -285,6 +288,12 @@ function InspectionField({ label, value, onChange, type = "text", required = fal
           maxLength={maxLength}
           {...listAttrs}
         />
+      )}
+      {isError && (
+        <div className="ext-field-error"><AlertTriangle size={11} /> {fieldError}</div>
+      )}
+      {isWarn && (
+        <div className="ext-field-warn"><AlertTriangle size={11} /> Disarankan untuk diisi</div>
       )}
     </label>
   );
@@ -336,9 +345,29 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // Required fields (block submit); optional fields show warning only
+  const REQUIRED_FIELDS = ["date", "inspector", "department", "finding"];
+  const OPTIONAL_FIELDS = [
+    "area", "teamLead", "hazardType", "reference", "correctiveAction",
+    "resolvedMethod", "feedbackNote", "feedbackDate", "pic", "dueDate",
+  ];
+
+  function validateForm() {
+    const errs = {};
+    REQUIRED_FIELDS.forEach((key) => {
+      if (!String(form[key] || "").trim()) errs[key] = "Field ini wajib diisi";
+    });
+    OPTIONAL_FIELDS.forEach((key) => {
+      if (!String(form[key] || "").trim()) errs[key] = "warn";
+    });
+    return errs;
+  }
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+    setFieldErrors((current) => { const n = { ...current }; delete n[field]; return n; });
   }
 
   function readPhoto(field, event) {
@@ -376,6 +405,13 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
 
   async function saveInspection(event) {
     event.preventDefault();
+    const errs = validateForm();
+    const hasRequiredErrors = Object.entries(errs).some(([, v]) => v !== "warn");
+    setFieldErrors(errs);
+    if (hasRequiredErrors) {
+      setError("Lengkapi semua field wajib sebelum menyimpan.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -448,6 +484,7 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             required
             value={form.date}
             onChange={(event) => updateField("date", event.target.value)}
+            fieldError={fieldErrors.date}
           />
           <InspectionField
             label="Inspektor"
@@ -455,23 +492,28 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             maxLength={200}
             list="inspection-inspector-options"
             onChange={(event) => updateField("inspector", event.target.value)}
+            fieldError={fieldErrors.inspector}
           />
-          <label className="incident-input-field">
+          <label className={`incident-input-field${fieldErrors.department && fieldErrors.department !== "warn" ? " ext-field--error" : fieldErrors.department === "warn" ? " ext-field--warn" : ""}`}>
             <span>Unit / Department *</span>
             <select
               value={form.department}
-              onChange={(event) => updateField("department", event.target.value)}
+              onChange={(event) => { updateField("department", event.target.value); }}
               required
             >
               <option value="">Pilih department</option>
               {availableDepartments.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
+            {fieldErrors.department && fieldErrors.department !== "warn" && (
+              <div className="ext-field-error"><AlertTriangle size={11} /> {fieldErrors.department}</div>
+            )}
           </label>
           <InspectionField
             label="Area kerja"
             value={form.area}
             maxLength={200}
             onChange={(event) => updateField("area", event.target.value)}
+            fieldError={fieldErrors.area}
           />
           <InspectionField
             label="Tim penanggung jawab"
@@ -479,16 +521,20 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             maxLength={200}
             list="inspection-teamlead-options"
             onChange={(event) => updateField("teamLead", event.target.value)}
+            fieldError={fieldErrors.teamLead}
           />
-          <label className="incident-input-field">
+          <label className={`incident-input-field${fieldErrors.hazardType === "warn" ? " ext-field--warn" : ""}`}>
             <span>Jenis potensi bahaya</span>
             <select
               value={form.hazardType}
-              onChange={(event) => updateField("hazardType", event.target.value)}
+              onChange={(event) => { updateField("hazardType", event.target.value); }}
             >
               <option value="">Pilih jenis bahaya</option>
               {availableHazardTypes.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
+            {fieldErrors.hazardType === "warn" && (
+              <div className="ext-field-warn"><AlertTriangle size={11} /> Disarankan untuk diisi</div>
+            )}
           </label>
           <InspectionField
             label="Deskripsi masalah / temuan"
@@ -498,6 +544,7 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             maxLength={4000}
             value={form.finding}
             onChange={(event) => updateField("finding", event.target.value)}
+            fieldError={fieldErrors.finding}
           />
           <InspectionField
             label="Referensi peraturan"
@@ -506,12 +553,14 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             maxLength={2000}
             value={form.reference}
             onChange={(event) => updateField("reference", event.target.value)}
+            fieldError={fieldErrors.reference}
           />
           <InspectionField
             label="Syarat perbaikan"
             value={form.correctiveAction}
             maxLength={4000}
             onChange={(event) => updateField("correctiveAction", event.target.value)}
+            fieldError={fieldErrors.correctiveAction}
           />
           <InspectionField
             label="Cara penyelesaian"
@@ -519,12 +568,14 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             maxLength={200}
             list="inspection-resolved-options"
             onChange={(event) => updateField("resolvedMethod", event.target.value)}
+            fieldError={fieldErrors.resolvedMethod}
           />
           <InspectionField
             label="Due date / target selesai"
             type="date"
             value={form.dueDate}
             onChange={(event) => updateField("dueDate", event.target.value)}
+            fieldError={fieldErrors.dueDate}
           />
           <InspectionField
             label="Umpan balik"
@@ -532,18 +583,21 @@ function InspectionForm({ initial, onClose, onSaved, token, notify }) {
             maxLength={400}
             placeholder="Telah diperbaiki / Segera diperbaiki / Open"
             onChange={(event) => updateField("feedbackNote", event.target.value)}
+            fieldError={fieldErrors.feedbackNote}
           />
           <InspectionField
             label="Waktu umpan balik"
             type="date"
             value={form.feedbackDate}
             onChange={(event) => updateField("feedbackDate", event.target.value)}
+            fieldError={fieldErrors.feedbackDate}
           />
           <InspectionField
             label="Orang bertanggung jawab / PIC"
             value={form.pic}
             maxLength={200}
             onChange={(event) => updateField("pic", event.target.value)}
+            fieldError={fieldErrors.pic}
           />
           <label className="incident-input-field">
             <span>Status</span>

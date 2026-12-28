@@ -92,10 +92,10 @@ const FORMS = {
         "Quality","HRGA & HSE","Engineering","PPIC & Delivery","QA & QC",
         "Sales","Purchasing","FICO","IT","Security","Ekspedisi","Vendor",
       ]},
-      { name: "shift",           label: "Shift",                                type: "text",       placeholder: "Contoh: Pagi / 06:00–14:00" },
+      { name: "shift",           label: "Shift",                                type: "text",       required: true, placeholder: "Contoh: Pagi / 06:00–14:00" },
       { name: "description",     label: "Deskripsi kejadian / kronologi",       type: "textarea",   required: true },
-      { name: "victimName",      label: "Korban / obyek terdampak",             type: "text" },
-      { name: "immediateAction", label: "Tindakan sementara yang sudah diambil",type: "textarea" },
+      { name: "victimName",      label: "Korban / obyek terdampak",             type: "text",       required: true },
+      { name: "immediateAction", label: "Tindakan sementara yang sudah diambil",type: "textarea",   required: true },
     ],
   },
   inspection: {
@@ -114,10 +114,10 @@ const FORMS = {
       ]},
       { name: "area",             label: "Area kerja",                  type: "text",     required: true },
       { name: "finding",          label: "Deskripsi temuan / masalah",  type: "textarea", required: true },
-      { name: "hazardType",       label: "Jenis potensi bahaya",        type: "select",   options: HAZARD_TYPES },
-      { name: "correctiveAction", label: "Syarat perbaikan",            type: "text" },
-      { name: "pic",              label: "PIC / Orang bertanggung jawab",type: "text" },
-      { name: "dueDate",          label: "Target selesai",              type: "date" },
+      { name: "hazardType",       label: "Jenis potensi bahaya",        type: "select",   required: true, options: HAZARD_TYPES },
+      { name: "correctiveAction", label: "Syarat perbaikan",            type: "text",     required: true },
+      { name: "pic",              label: "PIC / Orang bertanggung jawab",type: "text",     required: true },
+      { name: "dueDate",          label: "Target selesai",              type: "date",     required: true },
     ],
   },
   apar: {
@@ -140,7 +140,7 @@ const FORMS = {
         ],
       },
       { name: "notes",       label: "Catatan / keterangan kondisi",   type: "textarea", required: true },
-      { name: "actionTaken", label: "Tindakan yang sudah diambil",    type: "textarea" },
+      { name: "actionTaken", label: "Tindakan yang sudah diambil",    type: "textarea", required: true },
     ],
   },
   jsa: {
@@ -154,12 +154,12 @@ const FORMS = {
       { name: "date",          label: "Tanggal",                           type: "date",     required: true, default: "today" },
       { name: "jobDescription",label: "Nama pekerjaan / job description",  type: "text",     required: true },
       { name: "location",      label: "Lokasi pekerjaan",                  type: "text",     required: true },
-      { name: "company",       label: "Nama perusahaan / vendor",          type: "text" },
+      { name: "company",       label: "Nama perusahaan / vendor",          type: "text",     required: true },
       { name: "hazards",       label: "Potensi bahaya utama",              type: "textarea", required: true },
       { name: "controls",      label: "Tindakan pengendalian",             type: "textarea", required: true },
-      { name: "ppe",           label: "APD / Peralatan K3 yang digunakan", type: "text" },
-      { name: "workerCount",   label: "Jumlah pekerja",                    type: "number",   min: 1 },
-      { name: "supervisor",    label: "Nama pengawas / supervisor",        type: "text" },
+      { name: "ppe",           label: "APD / Peralatan K3 yang digunakan", type: "text",     required: true },
+      { name: "workerCount",   label: "Jumlah pekerja",                    type: "number",   required: true, min: 1 },
+      { name: "supervisor",    label: "Nama pengawas / supervisor",        type: "text",     required: true },
     ],
   },
 };
@@ -307,7 +307,6 @@ export default function ExternalForm() {
   function validate() {
     const nextErrors = {};
     FORMS[activeForm].fields.forEach((field) => {
-      if (!field.required) return;
       const val = values[field.name];
       const empty = field.type === "checkboxes"
         ? !Array.isArray(val) || val.length === 0

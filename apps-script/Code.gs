@@ -71,6 +71,14 @@ function doPost(e) {
       return out_({ success: true, data: APARAPI.saveActual(payload, user) });
     }
 
+    if (action === "tracking.status.update") {
+      return out_({ success: true, data: TrackingAPI.updateStatus(payload, user) });
+    }
+
+    if (action === "tracking.delete") {
+      return out_({ success: true, data: TrackingAPI.deleteRecord(payload, user) });
+    }
+
     if (action === "hse.report.list") {
       return out_({ success: true, data: HSEReportsAPI.list() });
     }

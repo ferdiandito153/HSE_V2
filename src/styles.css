@@ -8512,3 +8512,55 @@ td { color: #626f66; }
 .tracking-status.open     { background:#fff0ee; color:#c0392b; }
 .dashboard-tracking-footer { margin-top:8px; color:var(--muted); font-size:9px; text-align:right; }
 @media (max-width:720px) { .dashboard-tracking-summary { grid-template-columns:repeat(2,1fr); } }
+
+/* -- Tracking actions --------------------------------------------- */
+.tracking-actions { white-space: nowrap; }
+.tracking-status-select {
+  padding: 5px 8px;
+  border: 1.5px solid #d8e6dc;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #1a2e22;
+  background: #f8fbf8;
+  cursor: pointer;
+  min-width: 100px;
+}
+.tracking-status-select:focus { border-color: #39765d; outline: none; }
+.tracking-status-select:disabled { opacity: .5; }
+.tracking-delete-btn {
+  display: grid;
+  place-items: center;
+  width: 28px; height: 28px;
+  background: #fff4f3;
+  border: 1.5px solid #f1d8d3;
+  border-radius: 7px;
+  color: #c0392b;
+  cursor: pointer;
+  transition: background .15s;
+}
+.tracking-delete-btn:hover:not(:disabled) { background: #ffedea; }
+.tracking-delete-btn:disabled { opacity: .5; cursor: not-allowed; }
+.tracking-confirm-backdrop {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10,25,16,.55);
+  backdrop-filter: blur(3px);
+}
+.tracking-confirm-modal {
+  background: #fff; border-radius: 16px;
+  padding: 24px; max-width: 380px; width: 90%;
+  box-shadow: 0 8px 32px rgba(0,0,0,.25);
+}
+.tracking-confirm-modal h3 { margin: 0 0 10px; color: #1a2e22; font: 700 17px Manrope,sans-serif; }
+.tracking-confirm-modal p  { margin: 0 0 20px; color: #627068; font-size: 12px; line-height: 1.6; }
+.tracking-confirm-actions  { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* -- Inspection form inline validation ----------------------------- */
+.ext-field--warn input,
+.ext-field--warn textarea,
+.ext-field--warn select { border-color: #e6a817 !important; }
+.ext-field-warn {
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 4px; font-size: 10px; color: #ad7a20;
+}

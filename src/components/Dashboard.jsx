@@ -10,12 +10,14 @@ import {
   FileText,
   Flame,
   Gauge,
+  Loader2,
   RefreshCw,
   Shield,
   CheckCircle2,
   Clock,
   XCircle,
   ExternalLink,
+  Trash2,
 } from "lucide-react";
 import { api } from "../api";
 import { SafetyActivityTimeline } from "./SafetyWidgets";
@@ -163,6 +165,8 @@ export default function Dashboard({ user, token, onNavigate }) {
   const [aparData, setAparData] = useState({ equipment: [], schedules: [] });
   const [loadingTracking, setLoadingTracking] = useState(true);
   const [trackingTab, setTrackingTab] = useState("all"); // "all"|"hse"|"inspection"|"apar"
+  const [actionLoading, setActionLoading] = useState(null); // id of item being actioned
+  const [confirmDelete, setConfirmDelete] = useState(null); // item to confirm delete
 
   useEffect(() => {
     const intervalId = window.setInterval(() => setClockNow(new Date()), 1000);
@@ -214,6 +218,38 @@ export default function Dashboard({ user, token, onNavigate }) {
     loadTracking();
   }, [loadReports, loadTracking]);
 
+  async function updateTrackingStatus(item, newStatus) {
+    setActionLoading(item.id);
+    try {
+      await api("tracking.status.update", {
+        source: item.sourceKey,
+        id: item.id,
+        status: newStatus,
+      }, token);
+      await Promise.all([loadReports(), loadTracking()]);
+    } catch (err) {
+      console.error(err.message);
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  async function deleteTrackingRecord(item) {
+    setActionLoading(item.id);
+    setConfirmDelete(null);
+    try {
+      await api("tracking.delete", {
+        source: item.sourceKey,
+        id: item.id,
+      }, token);
+      await Promise.all([loadReports(), loadTracking()]);
+    } catch (err) {
+      console.error(err.message);
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
   const calendar = useMemo(
     () => getMonthlySafetyCalendar(reports, selectedMonth),
     [reports, selectedMonth]
@@ -224,7 +260,7 @@ export default function Dashboard({ user, token, onNavigate }) {
     const items = [];
 
     // HSE Reports
-    reports.forEach((r) => {
+    reports.filter((r) => r.status !== "DELETED").forEach((r) => {
       const types = Array.isArray(r.report?.reportTypes) ? r.report.reportTypes : [];
       items.push({
         id: r.event_id,
@@ -262,7 +298,7 @@ export default function Dashboard({ user, token, onNavigate }) {
     const equipMap = {};
     aparData.equipment.forEach((e) => { equipMap[String(e.equipment_id)] = e; });
     aparData.schedules
-      .filter((s) => s.actual_date)
+      .filter((s) => s.actual_date && s.status !== "DELETED")
       .forEach((s) => {
         const eq = equipMap[String(s.equipment_id)] || {};
         items.push({
@@ -677,13 +713,15 @@ export default function Dashboard({ user, token, onNavigate }) {
                 <th>Department</th>
                 <th>Pelapor</th>
                 <th>Status</th>
+                <th>Ubah Status</th>
+                <th>Hapus</th>
               </tr>
             </thead>
             <tbody>
               {(loadingReports || loadingTracking) ? (
-                <tr><td colSpan={8} className="table-empty">Memuat data...</td></tr>
+                <tr><td colSpan={10} className="table-empty">Memuat data...</td></tr>
               ) : filteredFeed.length === 0 ? (
-                <tr><td colSpan={8} className="table-empty">Belum ada data yang masuk.</td></tr>
+                <tr><td colSpan={10} className="table-empty">Belum ada data yang masuk.</td></tr>
               ) : filteredFeed.map((item) => (
                 <tr key={item.id} className={`tracking-row tracking-row-${item.sourceKey}`}>
                   <td className="tracking-no">{item.no}</td>
@@ -707,6 +745,30 @@ export default function Dashboard({ user, token, onNavigate }) {
                           ? <><Clock size={11} /> Proses</>
                           : <><XCircle size={11} /> Open</>}
                     </span>
+                  </td>
+                  <td className="tracking-actions">
+                    <select
+                      className="tracking-status-select"
+                      value={item.status}
+                      disabled={actionLoading === item.id}
+                      onChange={(e) => updateTrackingStatus(item, e.target.value)}
+                      aria-label="Ubah status"
+                    >
+                      <option value="OPEN">Open</option>
+                      <option value="IN PROGRESS">In Progress</option>
+                      <option value="CLOSED">Closed</option>
+                    </select>
+                  </td>
+                  <td className="tracking-actions">
+                    <button
+                      type="button"
+                      className="tracking-delete-btn"
+                      disabled={actionLoading === item.id}
+                      onClick={() => setConfirmDelete(item)}
+                      aria-label="Hapus riwayat"
+                    >
+                      {actionLoading === item.id ? <Loader2 size={13} className="ext-spin" /> : <Trash2 size={13} />}
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -763,6 +825,21 @@ export default function Dashboard({ user, token, onNavigate }) {
           emptyMessage="0 aktivitas"
         />
       </section>
+
+      {confirmDelete && (
+        <div className="tracking-confirm-backdrop" onClick={() => setConfirmDelete(null)}>
+          <div className="tracking-confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Hapus Riwayat?</h3>
+            <p>Hapus <b>{confirmDelete.title}</b> dari tracking? Tindakan ini tidak dapat dibatalkan.</p>
+            <div className="tracking-confirm-actions">
+              <button type="button" className="secondary-btn" onClick={() => setConfirmDelete(null)}>Batal</button>
+              <button type="button" className="primary-btn compact" style={{background:"#c0392b",borderColor:"#c0392b"}} onClick={() => deleteTrackingRecord(confirmDelete)}>
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

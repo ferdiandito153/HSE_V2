@@ -37,6 +37,7 @@ const reportFields = [
   { key: "material", label: "Material", translation: "Material" },
   { key: "heavyEquipment", label: "Alat Berat", translation: "Heavy equipment" },
   { key: "witness", label: "Saksi", translation: "The witness" },
+  { key: "reportedBy", label: "Nama Pelapor", translation: "Reported by" },
 ];
 
 const lossFields = [
@@ -207,6 +208,21 @@ export default function HSEReports({ token, notify }) {
   async function saveReport(event) {
     event.preventDefault();
     setSaving(true);
+
+    // Validate required fields before saving
+    const missing = [];
+    if (!Array.isArray(report.reportTypes) || report.reportTypes.length === 0) missing.push("Jenis laporan");
+    if (!String(report.occurrenceDate || "").trim()) missing.push("Tanggal kejadian");
+    if (!String(report.location || "").trim()) missing.push("Lokasi kejadian");
+    if (!String(report.department || "").trim()) missing.push("Department");
+    if (!String(report.chronology || "").trim()) missing.push("Uraian / kronologi kejadian");
+    if (!String(report.reportedBy || "").trim()) missing.push("Nama pelapor");
+
+    if (missing.length) {
+      if (notify) notify("Semua field wajib diisi sebelum menyimpan laporan.");
+      setSaving(false);
+      return;
+    }
 
     try {
       const saved = await api("hse.report.save", {
