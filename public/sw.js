@@ -1,5 +1,5 @@
-const SHELL_CACHE = "hse-v2-shell-v1";
-const ASSET_CACHE = "hse-v2-assets-v1";
+const SHELL_CACHE = "hse-v2-shell-v2";
+const ASSET_CACHE = "hse-v2-assets-v2";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
