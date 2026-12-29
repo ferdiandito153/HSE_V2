@@ -92,3 +92,18 @@ Pastikan allowlist `Access.check` mengizinkan action berikut untuk pengguna yang
 - `jsa.review`, `sika.issue`, `sika.close` — role HSE dan ADMIN; backend juga memeriksa role untuk tindakan ini.
 
 Setelah deploy, pastikan `VITE_GAS_API_URL` mengarah ke deployment terbaru dan muat ulang aplikasi.
+
+# Issue K3L
+
+Modul **Issue K3L** mencatat issue, tanggal lapor, PIC, status (`OPEN`, `ON PROGRESS`, atau `CLOSED`), due date, rencana tindak lanjut, progress, serta hingga empat foto evidence. Data dan ringkasan status disimpan di sheet `K3L_ISSUE_REGISTER`, yang dibuat otomatis saat endpoint pertama kali digunakan. Foto disimpan di folder Drive privat yang dibuat otomatis oleh Apps Script.
+
+Tambahkan `apps-script/Issues.gs` ke project Apps Script dan gabungkan action `issues.list`, `issues.save`, `issues.status.update`, serta `issues.evidence.get` dari `apps-script/Code.gs` ke dispatcher `doPost()` yang aktif. Jika `Access.check` menggunakan allowlist, izinkan action tersebut untuk role yang sesuai. Deploy versi baru Web App Apps Script agar backend aktif. Bukti yang diterima berupa JPEG, PNG, atau WebP, maksimal 300 KB per foto.
+
+# Memasang HSE V2 di ponsel
+
+HSE V2 dapat dipasang sebagai **Progressive Web App (PWA)** dari alamat HTTPS aplikasi:
+
+- **Android (Chrome):** buka HSE V2, pilih tombol **Pasang** jika tersedia, atau buka menu browser lalu pilih **Install app / Tambahkan ke layar utama**.
+- **iPhone/iPad (Safari):** buka HSE V2, tekan **Bagikan**, lalu pilih **Tambahkan ke Layar Utama**.
+
+Setelah dipasang, aplikasi terbuka dalam tampilan mandiri dan menggunakan ikon HSE SPINDO. Service worker menyimpan shell aplikasi serta aset statis untuk membantu membuka aplikasi; login, data, dan seluruh operasi backend tetap membutuhkan koneksi internet. Perubahan service worker diambil saat perangkat kembali online dan memuat ulang aplikasi.

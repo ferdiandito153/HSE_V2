@@ -138,6 +138,22 @@ function doPost(e) {
       return out_({ success: true, data: SafetyInspectionAPI.photo(payload) });
     }
 
+    if (action === "issues.list") {
+      return out_({ success: true, data: IssueAPI.list() });
+    }
+
+    if (action === "issues.save") {
+      return out_({ success: true, data: IssueAPI.save(payload, user) });
+    }
+
+    if (action === "issues.status.update") {
+      return out_({ success: true, data: IssueAPI.updateStatus(payload, user) });
+    }
+
+    if (action === "issues.evidence.get") {
+      return out_({ success: true, data: IssueAPI.getEvidence(payload, user) });
+    }
+
     if (action === "hiradc.documents.list") {
       return out_({ success: true, data: HIRADCUploadAPI.listDocuments() });
     }

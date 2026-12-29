@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   AlertTriangle,
   ClipboardCheck,
+  ClipboardList,
   Eye,
   EyeOff,
   FileText,
@@ -33,6 +34,12 @@ const quickLinks = [
     key: "reports",
     description: "Pelaporan kejadian HSE",
     icon: FileText,
+  },
+  {
+    title: "Issue K3L",
+    key: "issues",
+    description: "Status dan tindak lanjut issue",
+    icon: ClipboardList,
   },
   {
     title: "Safety Inspection",
@@ -152,6 +159,18 @@ const dashboardClockFormatter = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
+function formatIssueDate(value) {
+  if (!value) return "—";
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 export default function Dashboard({ user, token, onNavigate }) {
   const [clockNow, setClockNow] = useState(() => new Date());
   const [selectedMonth, setSelectedMonth] = useState(() => getMonthInputValue(new Date()));
@@ -159,6 +178,9 @@ export default function Dashboard({ user, token, onNavigate }) {
   const [reports, setReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
   const [reportError, setReportError] = useState("");
+  const [issueData, setIssueData] = useState({ items: [], summary: null });
+  const [loadingIssues, setLoadingIssues] = useState(true);
+  const [issueError, setIssueError] = useState("");
 
   // Submission tracking state
   const [inspections, setInspections] = useState([]);
@@ -213,10 +235,28 @@ export default function Dashboard({ user, token, onNavigate }) {
     }
   }, [token]);
 
+  const loadIssues = useCallback(async () => {
+    setLoadingIssues(true);
+    try {
+      const result = await api("issues.list", {}, token);
+      if (!Array.isArray(result?.items) || !result?.summary) {
+        throw new Error("Format data Issue K3L dari backend tidak valid.");
+      }
+      setIssueData(result);
+      setIssueError("");
+    } catch (error) {
+      setIssueData({ items: [], summary: null });
+      setIssueError(error.message || "Gagal memuat Issue K3L.");
+    } finally {
+      setLoadingIssues(false);
+    }
+  }, [token]);
+
   useEffect(() => {
     loadReports();
     loadTracking();
-  }, [loadReports, loadTracking]);
+    loadIssues();
+  }, [loadReports, loadTracking, loadIssues]);
 
   async function updateTrackingStatus(item, newStatus) {
     setActionLoading(item.id);
@@ -433,6 +473,68 @@ export default function Dashboard({ user, token, onNavigate }) {
           </div>
         ))}
       </div>
+
+      <section className="dashboard-issue-register" aria-labelledby="dashboard-issues-title">
+        <div className="dashboard-issue-heading">
+          <div>
+            <span className="eyebrow red">FOLLOW-UP MONITORING</span>
+            <h2 id="dashboard-issues-title">Issue K3L</h2>
+            <p>Ringkasan issue aktif dan tindak lanjut berdasarkan data tersimpan.</p>
+          </div>
+          <button className="dashboard-issue-open" type="button" onClick={() => onNavigate("issues")}>
+            Kelola Issue <ArrowUpRight size={15} />
+          </button>
+        </div>
+        {issueError && (
+          <div className="dashboard-data-error" role="alert">
+            Gagal memuat data Issue K3L: {issueError}
+          </div>
+        )}
+        <div className="dashboard-issue-summary">
+          {[
+            { label: "Total Issue", value: issueData.summary?.total, status: "ALL" },
+            { label: "Open", value: issueData.summary?.open, status: "OPEN" },
+            { label: "On Progress", value: issueData.summary?.onProgress, status: "ON PROGRESS" },
+            { label: "Close", value: issueData.summary?.closed, status: "CLOSED" },
+          ].map(({ label, value, status }) => (
+            <div
+              className={`dashboard-issue-stat ${status.toLowerCase().replace(/\s+/g, "-")}`}
+              key={label}
+            >
+              <span>{label}</span>
+              <strong>{loadingIssues || issueError ? "—" : (value ?? 0)}</strong>
+            </div>
+          ))}
+        </div>
+        <div className="dashboard-issue-table-wrap">
+          <table className="dashboard-issue-table">
+            <thead>
+              <tr>
+                <th>Issue</th>
+                <th>Tanggal Lapor</th>
+                <th>PIC</th>
+                <th>Status</th>
+                <th>Due Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loadingIssues && <tr><td colSpan="5" className="dashboard-issue-empty">Memuat issue...</td></tr>}
+              {!loadingIssues && !issueError && issueData.items.length === 0 && (
+                <tr><td colSpan="5" className="dashboard-issue-empty">Belum ada issue tercatat.</td></tr>
+              )}
+              {!loadingIssues && issueData.items.slice(0, 5).map((item) => (
+                <tr key={item.issue_id}>
+                  <td>{item.issue || "—"}</td>
+                  <td>{formatIssueDate(item.reportedDate)}</td>
+                  <td>{item.pic || "—"}</td>
+                  <td><span className={`dashboard-issue-status ${item.status.toLowerCase().replace(/\s+/g, "-")}`}>{item.status}</span></td>
+                  <td>{formatIssueDate(item.dueDate)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="zero-accident-card" aria-label="Zero accident monthly dashboard">
         <div className="zero-accident-heading">

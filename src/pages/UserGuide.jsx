@@ -1,6 +1,7 @@
 import {
   BookOpenCheck,
   ClipboardCheck,
+  ClipboardList,
   Database,
   Activity,
   ExternalLink,
@@ -13,6 +14,7 @@ import {
   Printer,
   Settings,
   ShieldAlert,
+  Smartphone,
   Users,
 } from "lucide-react";
 
@@ -47,9 +49,10 @@ const modules = [
   {
     title: "Dashboard",
     icon: LayoutDashboard,
-    description: "Ringkasan aktivitas, jalan pintas modul, dan tracking laporan.",
+    description: "Ringkasan issue K3L, aktivitas, jalan pintas modul, dan tracking laporan.",
     steps: [
       "Gunakan kartu ringkasan dan quick link untuk membuka modul.",
+      "Panel Issue K3L menampilkan Total Issue, Open, On Progress, dan Close berdasarkan catatan yang tersimpan. Klik Kelola Issue untuk membuka daftar lengkap.",
       "Panel Riwayat Form & Laporan menampilkan HSE Reports, Safety Inspection, dan APAR. Gunakan tab untuk memfilter dan Refresh untuk memuat ulang.",
       "Ubah status melalui kolom Ubah Status sesuai hak akses. Tombol hapus berdampak pada data laporan asal, bukan sekadar menyembunyikan baris; pastikan data memang perlu dihapus sebelum mengonfirmasi.",
       "Tautan di panel tersebut membuka formulir operator secara terpisah. Data SIKA/JSA dilihat pada halaman JSA & PTW, bukan di panel tracking Dashboard.",
@@ -74,6 +77,17 @@ const modules = [
       "Unggah foto sebelum/sesudah bila diperlukan (JPG, PNG, WebP; maksimal 700 KB), lalu klik Simpan Temuan.",
       "Cari atau filter daftar menggunakan bulan, inspektor, unit, area, tim PJ, status, cara penyelesaian, atau jenis bahaya. Klik baris untuk membuka detail dan mengedit.",
       "Kiriman dari form operator Safety Control tersimpan di daftar temuan ini. Due date pada form operator tidak diisi.",
+    ],
+  },
+  {
+    title: "Issue K3L",
+    icon: ClipboardList,
+    description: "Mencatat issue K3L dan memantau penyelesaian tindak lanjut.",
+    steps: [
+      "Klik Tambah Issue, isi deskripsi, tanggal lapor, PIC, status, due date, rencana tindak lanjut, dan keterangan progress.",
+      "Lampirkan hingga empat foto evidence berformat JPEG, PNG, atau WebP; ukuran maksimal 300 KB per foto.",
+      "Ubah status langsung dari kolom Status atau pilih Edit untuk memperbarui rincian dan bukti. Foto yang tidak lagi dicentang akan dihapus dari catatan.",
+      "Gunakan kartu Total Issue, Open, On Progress, dan Close untuk memfilter daftar. Ringkasan Dashboard dan daftar issue mengambil data dari backend.",
     ],
   },
   {
@@ -192,6 +206,14 @@ export default function UserGuide() {
             <li>Tunggu konfirmasi berhasil. Setelah itu periksa data pada halaman riwayat/modul tujuan; gunakan Refresh bila perlu.</li>
           </ol>
           <p>Jika muncul pesan gagal, baca keterangannya, periksa isian, lalu coba kembali. Jangan kirim berulang kali jika belum yakin apakah data sudah tersimpan.</p>
+        </div>
+      </section>
+
+      <section className="guide-install-note" aria-label="Memasang HSE V2 di ponsel">
+        <Smartphone size={20} />
+        <div>
+          <b>Pasang HSE V2 di layar utama</b>
+          <p>Android: gunakan tombol Pasang atau menu Chrome. iPhone/iPad: buka di Safari, tekan Bagikan, lalu Tambahkan ke Layar Utama. Data tetap memerlukan koneksi internet.</p>
         </div>
       </section>
 

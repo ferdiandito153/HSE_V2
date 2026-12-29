@@ -23,6 +23,7 @@ export const NAVIGATION = [
     group: "HSE MANAGEMENT",
     items: [
       { key: "reports", label: "HSE Reports", icon: "FileText" },
+      { key: "issues", label: "Issue K3L", icon: "ClipboardList" },
       { key: "inspection", label: "Safety Inspection", icon: "ClipboardCheck" },
       { key: "auditDocuments", label: "Audit Document", icon: "FileText" },
       { key: "apar", label: "APAR", icon: "Flame" },
@@ -48,6 +49,11 @@ export const MODULE_CONFIG = {
     title: "HSE Reports",
     subtitle: "Pelaporan kejadian dan kondisi keselamatan kerja",
     description: "Near Miss, Incident, Accident, dan Unsafe Condition",
+  },
+  issues: {
+    title: "Issue K3L",
+    subtitle: "Pemantauan issue dan tindak lanjut K3L",
+    description: "Pencatatan issue, PIC, status, rencana tindak lanjut, dan evidence",
   },
   inspection: {
     title: "Safety Inspection",

@@ -7,6 +7,7 @@ import { api } from "./api";
 import Login from "./pages/login.jsx";
 import Dashboard from "./components/Dashboard.jsx";
 import HSEReports from "./pages/HSEReports.jsx";
+import IssueManagement from "./pages/IssueManagement.jsx";
 import SafetyInspection from "./pages/SafetyInspection.jsx";
 import FormTracking from "./pages/FormTracking.jsx";
 import AuditDocument from "./pages/AuditDocument.jsx";
@@ -25,6 +26,7 @@ import { canAccessPage } from "./utils/permissions.js";
 
 const PAGE_COMPONENTS = {
   reports: HSEReports,
+  issues: IssueManagement,
   inspection: SafetyInspection,
   tracking: FormTracking,
   auditDocuments: AuditDocument,
