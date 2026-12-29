@@ -1009,6 +1009,17 @@ function APARPage({ token, notify }) {
                       const itemSchedules = schedulesByEquipment[String(item.equipment_id)] || [];
                       const currentSchedule = latestSchedule(itemSchedules);
                       const currentInspection = latestInspection(itemSchedules);
+                      const hasInspectionPhotoPreview = Boolean(
+                        currentInspection?.schedule_id != null &&
+                        inspectionPhotoPreview?.scheduleId &&
+                        inspectionPhotoPreview.scheduleId === String(currentInspection.schedule_id)
+                      );
+                      const hasLayoutPreview = Boolean(
+                        item.equipment_id != null &&
+                        String(item.equipment_id) !== "" &&
+                        layoutPreview &&
+                        String(layoutPreview.equipmentId) === String(item.equipment_id)
+                      );
                       const conditionStatus = statusByEquipment.get(String(item.equipment_id));
                       const conditionClass = getConditionClass(conditionStatus);
                       const isChecked = Boolean(checkedByEquipment.get(String(item.equipment_id)));
@@ -1057,13 +1068,13 @@ function APARPage({ token, notify }) {
                                 <Image size={13} />
                                 {inspectionPhotoLoadingId === currentInspection.schedule_id
                                   ? "Memuat foto..."
-                                  : inspectionPhotoPreview?.scheduleId === currentInspection.schedule_id
+                                  : hasInspectionPhotoPreview
                                     ? "Tutup foto"
                                     : "Lihat foto"}
                               </button>
                             </div>
                           )}
-                          {inspectionPhotoPreview?.scheduleId === currentInspection?.schedule_id && (
+                          {hasInspectionPhotoPreview && (
                             <div className="apar-layout-preview">
                               <img
                                 src={inspectionPhotoPreview.url}
@@ -1086,13 +1097,13 @@ function APARPage({ token, notify }) {
                                 <ExternalLink size={13} />
                                 {layoutLoadingId === item.equipment_id
                                   ? "Memuat layout..."
-                                  : layoutPreview?.equipmentId === item.equipment_id
+                                  : hasLayoutPreview
                                     ? "Tutup layout"
                                     : "Lihat layout"}
                               </button>
                             </div>
                           )}
-                          {layoutPreview?.equipmentId === item.equipment_id && (
+                          {hasLayoutPreview && (
                             <div className="apar-layout-preview">
                               {layoutPreview.mimeType.startsWith("image/") ? (
                                 <img src={layoutPreview.url} alt={`Layout ${item.equipment_no}`} />
