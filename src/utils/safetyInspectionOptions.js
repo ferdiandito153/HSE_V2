@@ -40,6 +40,7 @@ export const INSPECTION_HAZARD_TYPES = [
   "Jatuh dari Ketinggian",
   "Terkena Bahan Kimia",
   "Lainnya",
+  "Potensi Bahaya Lain",
 ];
 
 export const INSPECTION_RESOLVED_METHODS = [

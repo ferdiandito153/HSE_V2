@@ -778,7 +778,10 @@ export default function SafetyInspection({ token, notify, user }) {
   const optionInspectors = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.inspector).filter(Boolean))], [findings]);
   const optionAreas     = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.area).filter(Boolean))], [findings]);
   const optionTeamLeads = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.teamLead).filter(Boolean))], [findings]);
-  const optionHazards   = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.hazardType).filter(Boolean))], [findings]);
+  const optionHazards   = useMemo(() => ["ALL", ...new Set([
+    ...hazardTypes,
+    ...findings.map((finding) => finding.hazardType).filter(Boolean),
+  ])], [findings]);
   const optionResolved  = useMemo(() => ["ALL", ...new Set(findings.map((f) => f.resolvedMethod || f.feedbackNote).filter(Boolean))], [findings]);
 
   const filteredFindings = useMemo(() => findings.filter((finding) => {

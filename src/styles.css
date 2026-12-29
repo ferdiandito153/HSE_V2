@@ -5108,6 +5108,98 @@ td { color: #626f66; }
   line-height: 1.6;
 }
 
+.guide-operator-panel {
+  padding: 18px;
+  margin-bottom: 18px;
+  border: 1px solid #dfeae0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.guide-operator-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+  color: #39765d;
+}
+
+.guide-operator-heading h2 {
+  margin: 4px 0;
+  color: #2b4034;
+  font: 800 15px Manrope, sans-serif;
+}
+
+.guide-operator-heading p {
+  margin: 0;
+  color: #77847b;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.guide-operator-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.guide-operator-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid #e5ece6;
+  border-radius: 10px;
+  background: #fbfdfb;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+
+.guide-operator-link:hover,
+.guide-operator-link:focus-visible {
+  border-color: #a9c6b1;
+  background: #f3f8f4;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.guide-operator-link > svg {
+  flex: 0 0 auto;
+  color: #71877a;
+}
+
+.guide-operator-link-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  color: #39765d;
+  border-radius: 9px;
+  background: #edf5ef;
+}
+
+.guide-operator-link-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.guide-operator-link-copy b {
+  color: #34463a;
+  font-size: 11px;
+}
+
+.guide-operator-link-copy small {
+  color: #77847b;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 .guide-module-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5201,6 +5293,10 @@ td { color: #626f66; }
 
 @media (max-width: 700px) {
   .guide-module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-operator-links {
     grid-template-columns: 1fr;
   }
 
@@ -9285,4 +9381,303 @@ td { color: #626f66; }
   .apar-calendar-panel { padding: 13px; }
   .apar-calendar-heading { align-items: stretch; flex-direction: column; gap: 10px; }
   .apar-calendar-year { max-width: 140px; }
+}
+
+/* -- Operator forms: compact, responsive layout -------------------- */
+.ext-page--landing {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(39, 174, 96, .24), transparent 34rem),
+    linear-gradient(155deg, #0b2118 0%, #102d20 48%, #091a13 100%);
+}
+
+.ext-hero {
+  padding: clamp(30px, 5vw, 56px) clamp(18px, 5vw, 56px) 24px;
+}
+
+.ext-hero-content,
+.ext-hero-hint {
+  max-width: 1120px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.ext-hero-content { margin-bottom: 22px; }
+
+.ext-hero-logo {
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, .12);
+}
+
+.ext-hero-title {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.8px;
+}
+
+.ext-hero-sub {
+  color: rgba(255, 255, 255, .68);
+  font-size: 12px;
+}
+
+.ext-hero-hint {
+  color: rgba(255, 255, 255, .56);
+  text-align: left;
+}
+
+.ext-landing-body {
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 20px clamp(18px, 5vw, 56px) 36px;
+}
+
+.ext-cards {
+  max-width: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ext-card {
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .075);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .16);
+  backdrop-filter: blur(10px);
+}
+
+.ext-card:hover,
+.ext-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, .25);
+  box-shadow: 0 16px 36px var(--card-glow, rgba(0, 0, 0, .3));
+}
+
+.ext-card-top {
+  min-height: 68px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+}
+
+.ext-card-badge { margin: 0; }
+
+.ext-card-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.ext-card-icon-wrap svg { width: 23px; height: 23px; }
+
+.ext-card-bottom { padding: 14px 15px 18px; }
+
+.ext-card-bottom h3 {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.ext-card-bottom p {
+  min-height: 32px;
+  margin-bottom: 9px;
+  color: rgba(255, 255, 255, .68);
+  font-size: 11px;
+}
+
+.ext-card-stats {
+  padding-right: 26px;
+  color: rgba(255, 255, 255, .46);
+  font-size: 9px;
+}
+
+.ext-card-arrow {
+  bottom: 13px;
+  right: 13px;
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
+}
+
+.ext-footer-note,
+.ext-footer-credit { max-width: none; }
+
+.ext-page--form {
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(58, 133, 94, .08), transparent 30rem),
+    #edf3ef;
+}
+
+.ext-topbar {
+  gap: 14px;
+  padding: 12px max(16px, calc((100vw - 960px) / 2));
+  background-image: linear-gradient(110deg, rgba(0, 0, 0, .13), transparent 72%);
+  box-shadow: 0 5px 18px rgba(20, 42, 29, .18);
+}
+
+.ext-back {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 12px;
+}
+
+.ext-topbar-title span { font-size: 16px; }
+.ext-topbar-title small { font-size: 11px; }
+
+.ext-form-progress {
+  position: relative;
+  z-index: 1;
+  justify-content: center;
+  gap: 14px;
+  padding: 9px max(16px, calc((100vw - 920px) / 2));
+  border-bottom-color: #e4ebe6;
+}
+
+.ext-progress { max-width: 500px; }
+
+.ext-dot {
+  height: 5px;
+  border-radius: 5px;
+}
+
+.ext-dot.filled { background: #34865c; }
+
+.ext-form-body {
+  max-width: 960px;
+  margin: 18px auto 34px;
+  padding: 22px clamp(16px, 3vw, 30px) 26px;
+  border: 1px solid #e2eae4;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 38px rgba(30, 58, 41, .08);
+}
+
+.ext-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 18px;
+  row-gap: 12px;
+}
+
+.ext-section-heading {
+  grid-column: 1 / -1;
+  margin-top: 5px;
+  padding: 10px 13px;
+  border: 1px solid #e2ece5;
+  border-left: 3px solid #38835b;
+  border-radius: 10px;
+  background: linear-gradient(105deg, #f3f8f4, #f9fbf9);
+}
+
+.ext-section-heading h3 { font-size: 12px; }
+.ext-section-heading p { margin-top: 3px; font-size: 10px; }
+
+.ext-field label {
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.ext-field input,
+.ext-field textarea,
+.ext-field select {
+  min-height: 42px;
+  padding: 9px 11px;
+  border-width: 1px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.ext-field textarea { min-height: 88px; }
+
+.ext-field--textarea,
+.ext-field--checkboxes,
+.ext-field--workers,
+.ext-field--validations {
+  grid-column: 1 / -1;
+}
+
+.ext-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ext-checkbox {
+  min-height: 42px;
+  padding: 9px 11px;
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.ext-checkbox-label { font-size: 11px; }
+.ext-checkbox-emoji { font-size: 14px; }
+
+.ext-repeatable-card {
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.ext-repeatable-card-heading { margin-bottom: 7px; }
+
+.ext-repeatable-grid { gap: 7px; }
+
+.ext-repeatable-grid input {
+  min-height: 38px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.ext-submit-btn {
+  min-height: 48px;
+  margin-top: 20px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  box-shadow: 0 7px 18px rgba(25, 55, 37, .18);
+}
+
+.ext-options-warning,
+.ext-submit-error { font-size: 11px; }
+
+@media (max-width: 980px) {
+  .ext-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .ext-hero { padding-top: 30px; }
+  .ext-hero-content { margin-bottom: 18px; }
+  .ext-hero-hint { font-size: 10px; }
+
+  .ext-form-body {
+    width: calc(100% - 20px);
+    margin: 10px auto 20px;
+    padding: 16px 13px 20px;
+    border-radius: 16px;
+  }
+
+  .ext-fields {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 11px;
+  }
+
+  .ext-checkboxes { grid-template-columns: minmax(0, 1fr); }
+  .ext-form-progress { gap: 9px; }
+}
+
+@media (max-width: 480px) {
+  .ext-cards { grid-template-columns: minmax(0, 1fr); }
+  .ext-card-top { min-height: 58px; }
+  .ext-card-bottom p { min-height: 0; }
+  .ext-repeatable-grid { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FileText,
   ShieldCheck,
@@ -63,7 +63,7 @@ const CARDS = [
     gradient: "linear-gradient(145deg, #c0392b 0%, #e74c3c 100%)",
     glow: "rgba(192,57,43,.45)",
     badge: "LAPORAN",
-    title: "HSE Report",
+    title: "Accident Report",
     description: "Laporkan insiden, near miss, atau kondisi tidak aman",
     stats: "Insiden · Near Miss · Unsafe",
   },
@@ -101,7 +101,7 @@ const CARDS = [
 
 const FORMS = {
   hse: {
-    title: "HSE Report",
+    title: "Accident Report",
     subtitle: "Berita Acara Insiden dan Kecelakaan Kerja",
     action: "external.hse.report",
     color: "#c0392b",
@@ -339,7 +339,7 @@ function FieldInput({ field, value, error, onChange, onCheckbox, onFile, formKey
   };
 
   return (
-    <div className={`ext-field${error ? " ext-field--error" : ""}`}>
+    <div className={`ext-field ext-field--${field.type}${error ? " ext-field--error" : ""}`}>
       {field.type !== "boolean" && (
         <label htmlFor={id}>
           {field.label}
@@ -537,9 +537,14 @@ function FieldInput({ field, value, error, onChange, onCheckbox, onFile, formKey
 // ── Main component ─────────────────────────────────────────────────
 
 export default function ExternalForm() {
-  const [activeForm, setActiveForm] = useState(null);
+  const [activeForm, setActiveForm] = useState(() => {
+    const key = window.location.hash.slice("#/form/".length);
+    return FORMS[key] ? key : null;
+  });
+  const [values, setValues] = useState(() => (
+    activeForm ? initialValues(activeForm) : {}
+  ));
   const [submitted, setSubmitted] = useState(false);
-  const [values, setValues] = useState({});
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -607,20 +612,40 @@ export default function ExternalForm() {
     }
   }
 
+  useEffect(() => {
+    if (activeForm === "inspection") loadInspectionAreas();
+    if (activeForm === "hse") loadHseOptions();
+    if (activeForm === "apar") loadAparOptions();
+  }, [activeForm]);
+
+  useEffect(() => {
+    function syncFormFromHash() {
+      const key = window.location.hash.slice("#/form/".length);
+      const nextForm = FORMS[key] ? key : null;
+      setActiveForm(nextForm);
+      setSubmitted(false);
+      setValues(nextForm ? initialValues(nextForm) : {});
+      setErrors({});
+      setSubmitError("");
+    }
+
+    window.addEventListener("hashchange", syncFormFromHash);
+    return () => window.removeEventListener("hashchange", syncFormFromHash);
+  }, []);
+
   function openForm(key) {
     setActiveForm(key);
+    window.history.replaceState(null, "", `#/form/${key}`);
     setSubmitted(false);
     setValues(initialValues(key));
     setErrors({});
     setSubmitError("");
-    if (key === "inspection") loadInspectionAreas();
-    if (key === "hse") loadHseOptions();
-    if (key === "apar") loadAparOptions();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function backToMenu() {
     setActiveForm(null);
+    window.history.replaceState(null, "", "#/form");
     setSubmitted(false);
     setValues({});
     setErrors({});

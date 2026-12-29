@@ -24,7 +24,6 @@ export const NAVIGATION = [
     items: [
       { key: "reports", label: "HSE Reports", icon: "FileText" },
       { key: "inspection", label: "Safety Inspection", icon: "ClipboardCheck" },
-      { key: "tracking", label: "Form Tracking", icon: "ListChecks" },
       { key: "auditDocuments", label: "Audit Document", icon: "FileText" },
       { key: "apar", label: "APAR", icon: "Flame" },
       { key: "riksa", label: "Riksa Uji", icon: "Gauge" },

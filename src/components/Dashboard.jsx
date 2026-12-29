@@ -665,14 +665,22 @@ export default function Dashboard({ user, token, onNavigate }) {
               <RefreshCw size={14} className={(loadingReports || loadingTracking) ? "refreshing" : ""} />
               {(loadingReports || loadingTracking) ? "Memuat..." : "Refresh"}
             </button>
-            <a
-              href="#/form"
-              className="secondary-btn"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink size={14} /> Buka Form Operator
-            </a>
+            {[
+              { key: "hse", label: "Accident Report" },
+              { key: "inspection", label: "Safety Control" },
+              { key: "apar", label: "Formulir APAR" },
+              { key: "jsa", label: "SIKA / JSA" },
+            ].map(({ key, label }) => (
+              <a
+                key={key}
+                href={`#/form/${key}`}
+                className="secondary-btn"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink size={14} /> {label}
+              </a>
+            ))}
           </div>
         </div>
 
