@@ -27,6 +27,17 @@ function formatDocumentDate(value) {
   return `${day}-${month}-${year}`;
 }
 
+function createReportWithSignatureDefaults(report = {}) {
+  const nextReport = { reportTypes: [], ...report };
+  signatures.forEach((signature, index) => {
+    const key = `signature${index}`;
+    if (!String(nextReport[key] || "").trim() && signature.defaultName) {
+      nextReport[key] = signature.defaultName;
+    }
+  });
+  return nextReport;
+}
+
 function ReportInput({ field, value, onChange, options = [], loadingOptions = false }) {
   const id = `incident-report-${field.key}`;
   const hasUnlistedValue = value && !options.includes(value);
@@ -72,7 +83,7 @@ function ReportInput({ field, value, onChange, options = [], loadingOptions = fa
 }
 
 export default function HSEReports({ token, notify }) {
-  const [report, setReport] = useState({ reportTypes: [] });
+  const [report, setReport] = useState(createReportWithSignatureDefaults);
   const [reportId, setReportId] = useState("");
   const [reportNumber, setReportNumber] = useState("");
   const [savedReports, setSavedReports] = useState([]);
@@ -140,16 +151,16 @@ export default function HSEReports({ token, notify }) {
   }
 
   function clearForm() {
-    setReport({ reportTypes: [] });
+    setReport(createReportWithSignatureDefaults());
     setReportId("");
     setReportNumber("");
   }
 
   function openSavedReport(saved) {
-    setReport({
+    setReport(createReportWithSignatureDefaults({
       ...saved.report,
       reportTypes: Array.isArray(saved.report?.reportTypes) ? saved.report.reportTypes : [],
-    });
+    }));
     setReportId(saved.event_id);
     setReportNumber(saved.event_no);
   }
@@ -392,7 +403,7 @@ export default function HSEReports({ token, notify }) {
           <div className="incident-input-grid">
             {signatures.map((signature, index) => (
               <ReportInput
-                field={{ key: `signature${index}`, label: signature.label }}
+                field={{ key: `signature${index}`, label: `Nama ${signature.label}` }}
                 key={signature.label}
                 onChange={updateField}
                 value={report[`signature${index}`]}

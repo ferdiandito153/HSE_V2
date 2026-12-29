@@ -113,7 +113,9 @@ export default function IncidentReportDocument({ report }) {
             <div className="signature-group approved">Disetujui oleh <i>(Approved by)</i></div>
             {HSE_REPORT_SIGNATURES.map((signature, index) => (
               <div className="incident-signature" key={signature.label}>
-                <span className="signature-space">{printField(`signature${index}`)}</span>
+                <span className="signature-space">
+                  {printField(`signature${index}`) || signature.defaultName || ""}
+                </span>
                 <span className="signature-role">
                   {signature.label} <i>({signature.translation})</i>
                 </span>

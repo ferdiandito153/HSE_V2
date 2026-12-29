@@ -129,8 +129,9 @@ const FORMS = {
       { type: "section", label: "Penandatangan" },
       ...HSE_REPORT_SIGNATURES.map((signature, index) => ({
         name: `signature${index}`,
-        label: signature.label,
+        label: `Nama ${signature.label}`,
         type: "text",
+        default: signature.defaultName || "",
       })),
     ],
   },

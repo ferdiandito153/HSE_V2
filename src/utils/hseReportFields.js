@@ -34,6 +34,6 @@ export const HSE_REPORT_SIGNATURES = [
   { label: "Saksi", translation: "The Witness" },
   { label: "Section Head", translation: "Section Head" },
   { label: "Dept. Head", translation: "Dept. Head" },
-  { label: "HSE", translation: "HSE" },
-  { label: "Dept. Head of HRGA&HSE", translation: "Dept. Head of HRGA&HSE" },
+  { label: "HSE", translation: "HSE", defaultName: "Astyo Eso" },
+  { label: "Dept. Head of HRGA&HSE", translation: "Dept. Head of HRGA&HSE", defaultName: "Zia Ulhaq" },
 ];
