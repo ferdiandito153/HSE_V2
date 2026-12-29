@@ -9,8 +9,10 @@ import {
   Loader2,
   AlertTriangle,
   ChevronRight,
+  Printer,
 } from "lucide-react";
 import { api } from "../api";
+import IncidentReportDocument from "../components/IncidentReportDocument";
 import {
   HSE_REPORT_FIELDS,
   HSE_REPORT_LOSS_FIELDS,
@@ -874,6 +876,37 @@ export default function ExternalForm() {
 
   /* ── SUCCESS SCREEN ── */
   if (submitted) {
+    if (activeForm === "hse") {
+      return (
+        <div className="ext-page ext-report-success">
+          <div className="ext-success-page ext-success-page--report no-print">
+            <div className="ext-success-ring">
+              <div className="ext-success-circle">
+                <Check size={38} color="#fff" strokeWidth={2.5} />
+              </div>
+            </div>
+            <div>
+              <h2>Laporan Berhasil Dikirim</h2>
+              <p>Laporan sudah tercatat. Dokumen di bawah dapat langsung dicetak atau disimpan sebagai PDF.</p>
+            </div>
+            <div className="ext-success-actions">
+              <button type="button" className="ext-success-btn" onClick={() => window.print()}>
+                <Printer size={17} /> Cetak / Simpan PDF
+              </button>
+              <button
+                type="button"
+                className="ext-success-btn ext-success-btn--secondary"
+                onClick={backToMenu}
+              >
+                Kembali ke Menu
+              </button>
+            </div>
+          </div>
+          <IncidentReportDocument report={values} />
+        </div>
+      );
+    }
+
     return (
       <div className="ext-page">
         <div className="ext-success-page">

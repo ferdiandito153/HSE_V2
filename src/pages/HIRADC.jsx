@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
+  ExternalLink,
   FileSpreadsheet,
   FolderOpen,
   RefreshCw,
@@ -95,7 +96,14 @@ function DepartmentCards({ departments, documents, onSelect, disabled }) {
   );
 }
 
-function HIRADCWorkbook({ workbook, search, setSearch, riskFilter, setRiskFilter }) {
+function HIRADCWorkbook({
+  workbook,
+  search,
+  setSearch,
+  riskFilter,
+  setRiskFilter,
+  fullView = false,
+}) {
   const [activeSheet, setActiveSheet] = useState("assessment");
   const conditionHeader = workbook.headers?.condition || (
     `${workbook.fileName || ""} ${workbook.department || ""}`.toLowerCase().includes("long tube")
@@ -140,6 +148,10 @@ function HIRADCWorkbook({ workbook, search, setSearch, riskFilter, setRiskFilter
   const references = useMemo(() => workbook.references.filter((record) => (
     !query || Object.values(record).some((value) => String(value ?? "").toLowerCase().includes(query))
   )), [query, workbook.references]);
+  const fullViewUrl = new URL(window.location.href);
+  fullViewUrl.searchParams.set("hiradcView", "full");
+  fullViewUrl.searchParams.set("department", workbook.department);
+  fullViewUrl.hash = "";
 
   return (
     <section className="hiradc-workbook">
@@ -154,8 +166,20 @@ function HIRADCWorkbook({ workbook, search, setSearch, riskFilter, setRiskFilter
             {" · "}{workbook.references.length} referensi kasus
           </p>
         </div>
-        <div className="hiradc-workbook-icon" aria-hidden="true">
-          <FileSpreadsheet size={22} />
+        <div className="hiradc-workbook-actions">
+          {!fullView && (
+            <a
+              className="secondary-btn"
+              href={fullViewUrl.toString()}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={14} /> Buka tampilan penuh
+            </a>
+          )}
+          <div className="hiradc-workbook-icon" aria-hidden="true">
+            <FileSpreadsheet size={22} />
+          </div>
         </div>
       </div>
 
@@ -554,7 +578,10 @@ function formatDocumentDate(value) {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-export default function HIRADC({ token, user, notify }) {
+export default function HIRADC({ token, user, notify, fullView = false }) {
+  const requestedDepartment = fullView
+    ? new URLSearchParams(window.location.search).get("department")?.trim() || ""
+    : "";
   const [departmentRows, setDepartmentRows] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [selectedDepartment, setSelectedDepartment] = useState("");
@@ -605,9 +632,9 @@ export default function HIRADC({ token, user, notify }) {
   }, [token]);
 
   useEffect(() => {
-    loadDepartments();
+    if (!fullView) loadDepartments();
     loadDocuments();
-  }, [loadDepartments, loadDocuments]);
+  }, [fullView, loadDepartments, loadDocuments]);
 
   const departments = useMemo(() => {
     const names = new Map(
@@ -620,7 +647,7 @@ export default function HIRADC({ token, user, notify }) {
     return [...names.values()];
   }, [departmentRows]);
 
-  async function openDepartment(name) {
+  const openDepartment = useCallback(async (name) => {
     setSelectedDepartment(name);
     setSelectedWorkbook(null);
     setWorkbookError("");
@@ -658,7 +685,13 @@ export default function HIRADC({ token, user, notify }) {
     } finally {
       setLoadingWorkbook(false);
     }
-  }
+  }, [documents, token]);
+
+  useEffect(() => {
+    if (fullView && requestedDepartment && !loadingDocuments) {
+      openDepartment(requestedDepartment);
+    }
+  }, [fullView, requestedDepartment, loadingDocuments, openDepartment]);
 
   function refreshAll() {
     loadDepartments();
@@ -689,6 +722,52 @@ export default function HIRADC({ token, user, notify }) {
     setWorkbookError("");
     setSearch("");
     setRiskFilter("ALL");
+  }
+
+  if (fullView) {
+    const appUrl = `${window.location.origin}${window.location.pathname}`;
+    const waitingForWorkbook = loadingDocuments ||
+      loadingWorkbook ||
+      (!selectedDepartment && !workbookError && !documentError);
+
+    return (
+      <main className="hiradc-full-view">
+        <header className="hiradc-full-view-header">
+          <div>
+            <span className="eyebrow red">DOKUMEN HIRADC / IBPR</span>
+            <h1>{requestedDepartment || "Tampilan penuh"}</h1>
+            <p>Tampilan workbook diperluas untuk membaca seluruh tabel.</p>
+          </div>
+          <a className="secondary-btn" href={appUrl}>
+            <ArrowLeft size={14} /> Kembali ke aplikasi
+          </a>
+        </header>
+
+        {!requestedDepartment ? (
+          <div className="empty-state">Department dokumen tidak ditemukan pada alamat halaman.</div>
+        ) : waitingForWorkbook ? (
+          <div className="empty-state">Memuat dokumen {requestedDepartment}...</div>
+        ) : selectedWorkbook ? (
+          <HIRADCWorkbook
+            workbook={selectedWorkbook}
+            search={search}
+            setSearch={setSearch}
+            riskFilter={riskFilter}
+            setRiskFilter={setRiskFilter}
+            fullView
+          />
+        ) : (
+          <section className="hiradc-unavailable">
+            <span className="hiradc-unavailable-icon"><ShieldAlert size={25} /></span>
+            <h2>{requestedDepartment}</h2>
+            <p>Dokumen HIRADC gagal dibuka.</p>
+            <small>
+              {workbookError || documentError || "Dokumen tidak tersedia untuk department ini."}
+            </small>
+          </section>
+        )}
+      </main>
+    );
   }
 
   return (

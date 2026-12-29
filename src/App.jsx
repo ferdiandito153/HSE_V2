@@ -51,6 +51,7 @@ export default function App() {
   const [page, setPage] = useState("dashboard");
   const [toast, setToast] = useState("");
   const [checkingSession, setCheckingSession] = useState(true);
+  const isHIRADCFullView = new URLSearchParams(window.location.search).get("hiradcView") === "full";
 
   useEffect(() => {
     if (session) {
@@ -125,6 +126,21 @@ export default function App() {
 
   if (!session) {
     return <Login onLogin={setSession} />;
+  }
+
+  if (isHIRADCFullView) {
+    if (!canAccessPage(session.user, "hiradc")) {
+      return <div className="empty-state">Kamu tidak memiliki akses ke halaman tersebut.</div>;
+    }
+
+    return (
+      <HIRADC
+        user={session.user}
+        token={session.token}
+        notify={setToast}
+        fullView
+      />
+    );
   }
 
   const PageComponent = PAGE_COMPONENTS[page];
