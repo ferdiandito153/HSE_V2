@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { Component, useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
@@ -83,6 +83,10 @@ function getResponsiblePerson(equipment) {
     return ownerFromNotes;
   }
   return responsiblePerson;
+}
+
+function getEquipmentLocation(equipment) {
+  return String(equipment?.actual_location ?? "").trim() || "Lokasi belum diisi";
 }
 
 function getEquipmentNotes(notes) {
@@ -234,7 +238,40 @@ function getLayoutFile(location) {
   }
   return null;
 }
-export default function APAR({ token, notify }) {
+
+class APARErrorBoundary extends Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("APAR page render failed:", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="apar-api-error" role="alert">
+          <span>
+            Halaman Monitoring APAR gagal dimuat: {this.state.error.message}
+          </span>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => window.location.reload()}
+          >
+            Muat ulang halaman
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function APARPage({ token, notify }) {
   const currentYear = new Date().getFullYear();
   const [equipment, setEquipment] = useState([]);
   const [schedules, setSchedules] = useState([]);
@@ -292,7 +329,7 @@ export default function APAR({ token, notify }) {
     [equipment]
   );
   const locationNames = useMemo(() => (
-    sortLocations([...new Set(activeEquipment.map((item) => item.actual_location?.trim() || "Lokasi belum diisi"))])
+    sortLocations([...new Set(activeEquipment.map(getEquipmentLocation))])
   ), [activeEquipment]);
   const schedulesByEquipment = useMemo(() => {
     return schedules.reduce((result, schedule) => {
@@ -376,7 +413,7 @@ export default function APAR({ token, notify }) {
   const filteredEquipment = useMemo(() => {
     const query = search.trim().toLowerCase();
     return activeEquipment.filter((item) => {
-      const location = item.actual_location?.trim() || "Lokasi belum diisi";
+      const location = getEquipmentLocation(item);
       const searchText = [
         location,
         item.equipment_no,
@@ -397,14 +434,14 @@ export default function APAR({ token, notify }) {
   }, [activeEquipment, conditionFilter, inspectionFilter, search, statusByEquipment, checkedByEquipment]);
   const visibleLocations = useMemo(() => (
     sortLocations([...new Set(filteredEquipment.map((item) => (
-      item.actual_location?.trim() || "Lokasi belum diisi"
+      getEquipmentLocation(item)
     )))])
   ), [filteredEquipment]);
   const currentLocation = visibleLocations.includes(selectedLocation)
     ? selectedLocation
     : visibleLocations[0] || "";
   const locationEquipment = filteredEquipment.filter((item) => (
-    (item.actual_location?.trim() || "Lokasi belum diisi") === currentLocation
+    getEquipmentLocation(item) === currentLocation
   ));
   const inspectedCount = [...checkedByEquipment.values()].filter(Boolean).length;
   const uncheckedCount = activeEquipment.length - inspectedCount;
@@ -423,7 +460,7 @@ export default function APAR({ token, notify }) {
       capacity: item.capacity || "",
       refillDate: normalizeDate(item.refill_date),
       expirationDate: normalizeDate(item.expiration_date),
-      actualLocation: item.actual_location || "",
+      actualLocation: String(item.actual_location ?? ""),
       notes: item.notes || "",
       layoutFile: null,
       layoutFileMimeType: "",
@@ -579,7 +616,7 @@ export default function APAR({ token, notify }) {
           String(item.equipment_id) === String(saved.equipment_id) ? { ...item, ...saved } : item
         )));
       }
-      setSelectedLocation(saved.actual_location || "");
+      setSelectedLocation(String(saved.actual_location ?? ""));
       setModal(null);
       if (notify) notify(isNew ? "APAR berhasil ditambahkan." : "Data APAR berhasil diperbarui.");
     } catch (saveError) {
@@ -742,7 +779,7 @@ export default function APAR({ token, notify }) {
                       <b>{item.equipment_no || item.equipment_id}</b>
                       <small>{item.equipment_name || "APAR"}</small>
                     </th>
-                    <td>{item.actual_location || "Lokasi belum diisi"}</td>
+                    <td>{getEquipmentLocation(item)}</td>
                     {APAR_MONTHS.map((month, monthIndex) => {
                       const isChecked = checkedMonths.has(monthIndex + 1);
                       const monthLabel = `${month} ${calendarYear}`;
@@ -873,7 +910,7 @@ export default function APAR({ token, notify }) {
               <div className="apar-empty-location">Memuat daftar APAR...</div>
             ) : visibleLocations.length ? visibleLocations.map((location) => {
               const items = activeEquipment.filter((item) => (
-                (item.actual_location?.trim() || "Lokasi belum diisi") === location
+                getEquipmentLocation(item) === location
               ));
               const isSelected = currentLocation === location;
               return (
@@ -1280,5 +1317,13 @@ export default function APAR({ token, notify }) {
         </div>
       )}
     </>
+  );
+}
+
+export default function APAR(props) {
+  return (
+    <APARErrorBoundary>
+      <APARPage {...props} />
+    </APARErrorBoundary>
   );
 }
